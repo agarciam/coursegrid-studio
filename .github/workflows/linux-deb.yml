@@ -1,0 +1,35 @@
+name: Linux amd64 Debian package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install build and display-test prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3.12 python3.12-venv libpython3.12t64 python3-tk dpkg-dev binutils xz-utils xvfb xauth
+      - name: Build the Debian package
+        run: bash source/packaging/linux/build-deb.sh "$RUNNER_TEMP/coursegrid-release"
+      - name: Install and solve the bundled example
+        run: |
+          sudo apt-get install -y "$RUNNER_TEMP"/coursegrid-release/*.deb
+          example=/usr/share/coursegrid-studio/examples/01-start.xlsx
+          coursegrid-studio --version
+          coursegrid-studio validate --input "$example"
+          coursegrid-studio solve --input "$example" --output "$RUNNER_TEMP/coursegrid-cli"
+          python3.12 -c 'import json, sys; r = json.load(open(sys.argv[1])); assert (r["status"], r["objective"], r["audit"]) == ("OPTIMAL", 0, "passed")' "$RUNNER_TEMP/coursegrid-cli/summary.json"
+          xvfb-run --auto-servernum coursegrid-studio-gui --installer-check "$example" "$RUNNER_TEMP/coursegrid-gui"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CourseGrid-Studio-Linux-amd64
+          path: |
+            ${{ runner.temp }}/coursegrid-release/*.deb
+            ${{ runner.temp }}/coursegrid-release/*.sha256
+          if-no-files-found: error

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coursegrid-studio"
+version = "2.1.0"
+description = "Joint instructor assignment and weekly course timetabling"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["ortools==9.15.6755", "openpyxl==3.1.5"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+coursegrid-studio = "coursegrid_studio.cli:main"
+coursegrid-studio-gui = "coursegrid_studio.desktop:main"
+
+[tool.setuptools.packages.find]
+where = ["source/src"]
+
+[tool.pytest.ini_options]
+testpaths = ["source/tests"]

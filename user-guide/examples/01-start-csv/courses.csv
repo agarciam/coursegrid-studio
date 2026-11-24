@@ -1,0 +1,2 @@
+﻿id,group,sessions,duration,name,subject,instructor,room_type,distinct_days,max_daily,consecutive,min_block
+INTRO,G1,1,1,,S1,,*,0,,0,0

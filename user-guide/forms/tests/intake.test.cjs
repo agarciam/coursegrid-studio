@@ -1,0 +1,263 @@
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+function fixture() {
+  const sheets = {
+    instructors: [['id', 'active'], ['I1', '1'], ['I2', '1']],
+    courses: [['id', 'subject'], ['START', 'S-START'], ['END', 'S-END'], ['OTHER', 'S-OTHER']],
+    subjects: [['id', 'name'], ['S-START', 'Introductory Methods'], ['S-END', 'Statistics'], ['S-OTHER', 'Laboratory Methods']],
+    days: [['day', 'order'], ['Mon', '1']],
+    periods: [['period', 'start', 'end'], ['1', '08:00', '09:00'], ['2', '09:00', '10:00'],
+      ['3', '10:00', '11:00'], ['4', '11:00', '12:00']],
+    reception: [['instructor', 'status', 'response_id', 'date', 'detail', 'allow_duplicate_subjects', 'errors']],
+    availability: [['instructor', 'day', 'period', 'decision', 'response_id', 'answer']],
+    eligibility: [['instructor', 'subject', 'rank', 'status', 'experience', 'response_id'],
+      ['I1', 'S-START', '1', 'APPROVED', '', 'MANUAL'], ['I2', 'S-OTHER', '1', 'APPROVED', '', 'MANUAL']],
+  };
+  const names = Object.keys(sheets);
+  const properties = new Map();
+  const formList = [];
+  const currentResponses = [];
+  let batchCalls = 0;
+  const rowCapacity = new Map(names.map(name => [name, 3]));
+  const workbook = {
+    getId: () => 'synthetic-workbook',
+    getName: () => 'Intake trial',
+    toast() {},
+    getSheetByName(name) {
+      if (!Object.hasOwn(sheets, name)) return null;
+      return {
+        getDataRange: () => ({getDisplayValues: () => sheets[name].map(row => [...row])}),
+        getLastRow: () => sheets[name].length,
+        getMaxRows: () => rowCapacity.get(name),
+        getSheetId: () => names.indexOf(name) + 1,
+      };
+    },
+  };
+
+  function newForm(title, published) {
+    let destination = null;
+    const items = [];
+    let nextId = 0;
+    function makeItem() {
+      const id = ++nextId;
+      let rows = [], columns = [];
+      const item = {
+        getId: () => id,
+        getRows: () => rows,
+        getColumns: () => columns,
+        asListItem: () => item,
+        asGridItem: () => item,
+        setTitle(title) { item.title = title; return item; },
+        setHelpText() { return item; },
+        setRequired() { return item; },
+        setChoiceValues(choices) { item.choices = choices; return item; },
+        setRows(values) { rows = values; return item; },
+        setColumns(values) { columns = values; return item; },
+      };
+      items.push(item);
+      return item;
+    }
+    const form = {
+      title, published, addListItem: makeItem, addGridItem: makeItem,
+      addSectionHeaderItem: makeItem, addMultipleChoiceItem: makeItem, addParagraphTextItem: makeItem,
+      getId: () => 'synthetic-form',
+      getDestinationId: () => destination,
+      setDestination(_type, id) { destination = id; return form; },
+      getItems: () => [...items],
+      deleteItem(item) { items.splice(items.indexOf(item), 1); },
+      getItemById: id => items.find(item => item.getId() === id),
+      getEditUrl: () => 'https://example.test/form/edit',
+      getPublishedUrl: () => 'https://example.test/form/respond',
+      getResponses: () => currentResponses,
+      setDescription() { return form; },
+      setAllowResponseEdits() { return form; },
+      setPublishingSummary() { return form; },
+      setConfirmationMessage() { return form; },
+    };
+    formList.push(form);
+    return form;
+  }
+
+  const globals = vm.createContext({
+    console: {log() {}},
+    SpreadsheetApp: {getActiveSpreadsheet: () => workbook},
+    PropertiesService: {getDocumentProperties: () => ({
+      getProperty: key => properties.get(key), setProperty: (key, value) => properties.set(key, value),
+    })},
+    LockService: {getScriptLock: () => ({waitLock() {}, releaseLock() {}})},
+    FormApp: {create: newForm, openById: () => formList[0], DestinationType: {SPREADSHEET: 'SHEET'}},
+    Utilities: {
+      DigestAlgorithm: {SHA_256: 'sha256'}, Charset: {UTF_8: 'utf-8'},
+      computeDigest: (algorithm, value, encoding) => crypto.createHash(algorithm).update(value, encoding).digest(),
+      base64EncodeWebSafe: bytes => bytes.toString('base64url'),
+    },
+    Sheets: {Spreadsheets: {batchUpdate(payload, id) {
+      batchCalls += 1;
+      assert.equal(id, workbook.getId());
+      for (const request of payload.requests) {
+        if (request.appendDimension) {
+          const {sheetId, length} = request.appendDimension;
+          const name = names[sheetId - 1];
+          rowCapacity.set(name, rowCapacity.get(name) + length);
+        } else {
+          const {range, rows} = request.updateCells;
+          const name = names[range.sheetId - 1];
+          assert.equal(range.startRowIndex, 1);
+          assert.ok(range.endRowIndex <= rowCapacity.get(name));
+          sheets[name].splice(1, range.endRowIndex, ...rows.map(row =>
+            row.values.map(value => value.userEnteredValue?.stringValue || '')
+          ));
+        }
+      }
+    }}},
+  });
+  for (const name of ['Intake.gs', 'Review.gs']) {
+    const source = fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+    vm.runInContext(source, globals, {filename: name});
+  }
+  const state = () => JSON.parse(properties.get('COURSEGRID_STUDIO_INTAKE'));
+  function response(answers, {
+    id = 'submission-1', duplicate = false, timestamp = '2026-01-01T18:00:00Z',
+    instructor = 'I1', subject = 'S-END', experience = 'YES',
+  } = {}) {
+    const {questions} = state();
+    const [first, second] = questions.requests;
+    const chosen = [[questions.instructor, instructor], [questions.days[0].itemId, answers],
+      [first.subjectItem, subject], [first.experienceItem, experience]];
+    if (duplicate) chosen.push([second.subjectItem, subject]);
+    return {
+      getId: () => id,
+      getTimestamp: () => new Date(timestamp),
+      getItemResponses: () => chosen.map(([itemId, value]) => ({
+        getItem: () => ({getId: () => itemId}), getResponse: () => value,
+      })),
+    };
+  }
+  return {sheets, formList, currentResponses, globals, response, state, properties, batchCalls: () => batchCalls};
+}
+
+test('creates one linked draft form with a full period grid and five ranked choices', () => {
+  const {globals, formList, sheets, state, properties} = fixture();
+  globals.setupIntake();
+  const ids = state().questions;
+  assert.equal(formList[0].published, false);
+  assert.equal(state().language, 'en');
+  assert.equal(formList[0].getDestinationId(), 'synthetic-workbook');
+  assert.equal(ids.requests.length, 5);
+  assert.equal(formList[0].getItemById(ids.days[0].itemId).getRows().length, 4);
+  sheets.instructors.push(['I3', '1']);
+  globals.setupIntake();
+  assert.equal(formList.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(state().questions)), ids);
+  assert.ok(formList[0].getItemById(ids.instructor).choices.includes('I3'));
+  const {language, ...previousState} = state();
+  properties.delete('COURSEGRID_STUDIO_INTAKE');
+  properties.set('HORARIOS_ITT_INTAKE', JSON.stringify(previousState));
+  globals.setupIntake();
+  assert.equal(formList.length, 1);
+  assert.equal(state().language, 'en');
+  assert.deepEqual(state().questions, ids);
+  sheets.periods[1][1] = '08:15';
+  assert.throws(() => globals.setupIntake(), /period times changed/);
+});
+
+test('creates a Spanish questionnaire and writes the same English review values', () => {
+  const {globals, formList, sheets, state, currentResponses, response} = fixture();
+  sheets.instructors[0].push('name');
+  sheets.instructors[1].push('Example Instructor');
+  sheets.instructors[2].push('Second Instructor');
+  globals.setupIntakeSpanish();
+  const form = formList[0];
+  const {questions, language} = state();
+  const answers = ['Disponible', 'Prefiero evitarlo', 'No disponible', 'Disponible'];
+  assert.equal(language, 'es');
+  assert.match(form.title, /Disponibilidad y preferencias docentes/);
+  assert.equal(form.getItemById(questions.instructor).title, 'Docente');
+  assert.equal(form.getItemById(questions.days[0].itemId).title, 'Disponibilidad: lunes');
+  assert.deepEqual(Array.from(form.getItemById(questions.days[0].itemId).getColumns()), answers.slice(0, 3));
+  assert.match(form.getItemById(questions.observations).title, /Observaciones/);
+  const selections = {
+    instructor: 'I1 | Example Instructor', subject: 'S-END | Statistics', experience: 'Sí, la he impartido',
+  };
+  assert.ok(form.getItemById(questions.instructor).choices.includes(selections.instructor));
+  assert.ok(form.getItemById(questions.requests[0].subjectItem).choices.includes(selections.subject));
+  currentResponses.push(response(answers, selections));
+  globals.syncResponses();
+  assert.equal(sheets.reception[1][1], 'OK');
+  assert.deepEqual(sheets.availability.slice(1).map(row => row[5]), [
+    'Available', 'Prefer to avoid', 'Unavailable', 'Available',
+  ]);
+  assert.deepEqual(sheets.eligibility[3].slice(0, 5), ['I1', 'S-END', '1', 'PENDING', 'YES']);
+
+  const revision = sheets.reception[1][2];
+  sheets.availability.slice(1).forEach((row, index) => {
+    row[3] = ['AVAILABLE', 'PREFERENCE', 'BLOCK', 'AVAILABLE'][index];
+  });
+  sheets.eligibility[3][3] = 'APPROVED';
+  sheets.instructors[1][2] = 'Updated display name';
+  globals.setupIntakeSpanish();
+  globals.syncResponses();
+  assert.equal(formList.length, 1);
+  assert.deepEqual(state().questions, questions);
+  assert.equal(sheets.reception[1][2], revision);
+  assert.equal(sheets.eligibility[3][3], 'APPROVED');
+  assert.throws(() => globals.setupIntake(), /form in another language/);
+
+  const output = process.env.COURSEGRID_STUDIO_SPANISH_REVIEW_JSON;
+  if (output) fs.writeFileSync(output, JSON.stringify(Object.fromEntries(
+    ['reception', 'availability', 'eligibility'].map(name => [name, sheets[name]])
+  )), 'utf8');
+});
+
+test('synchronizes the review tables and verifies revision and deletion handling', () => {
+  const {globals, sheets, currentResponses, response, batchCalls} = fixture();
+  const submitted = ['Available', 'Prefer to avoid', 'Unavailable', 'Available'];
+  globals.setupIntake();
+  currentResponses.push(response(submitted));
+  globals.syncResponses();
+  assert.equal(batchCalls(), 1);
+  assert.equal(sheets.reception[1][1], 'OK');
+  assert.equal(sheets.reception[2][1], 'NO_RESPONSE');
+  assert.equal(sheets.availability.length, 5);
+  assert.equal(sheets.eligibility[3][1], 'S-END');
+  assert.ok(sheets.availability.slice(1).every(row => row[3] === 'PENDING'));
+  assert.equal(sheets.eligibility[3][3], 'PENDING');
+
+  const revision = sheets.reception[1][2];
+  sheets.availability.slice(1).forEach((row, index) => {
+    row[3] = ['AVAILABLE', 'PREFERENCE', 'BLOCK', 'AVAILABLE'][index];
+  });
+  sheets.eligibility[3][3] = 'APPROVED';
+  globals.syncResponses();
+  assert.equal(sheets.reception[1][2], revision);
+  assert.equal(sheets.availability[3][3], 'BLOCK');
+  assert.equal(sheets.eligibility[3][3], 'APPROVED');
+
+  const output = process.env.COURSEGRID_STUDIO_REVIEW_JSON;
+  if (output) fs.writeFileSync(output, JSON.stringify(Object.fromEntries(
+    ['reception', 'availability', 'eligibility'].map(name => [name, sheets[name]])
+  )), 'utf8');
+
+  currentResponses.push(response(submitted, {id: 'earlier-submission', timestamp: '2026-01-01T17:00:00Z'}));
+  currentResponses[0] = response(['Available', 'Unavailable', 'Unavailable', 'Available']);
+  globals.syncResponses();
+  assert.notEqual(sheets.reception[1][2], revision);
+  assert.ok(sheets.availability.slice(1).every(row => row[3] === 'PENDING'));
+  assert.equal(sheets.eligibility[3][3], 'PENDING');
+  assert.ok(sheets.eligibility.slice(1, 3).every(row => row[5] === 'MANUAL'));
+
+  currentResponses[0] = response(submitted, {duplicate: true});
+  globals.syncResponses();
+  assert.equal(sheets.reception[1][1], 'ERROR');
+  assert.equal(sheets.reception[1][6], '["Duplicate subject: S-END"]');
+  currentResponses.splice(0);
+  globals.syncResponses();
+  assert.equal(sheets.reception[1][1], 'NO_RESPONSE');
+  assert.equal(sheets.availability.length, 1);
+  assert.equal(sheets.eligibility.length, 3);
+});

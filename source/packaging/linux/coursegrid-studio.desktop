@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=CourseGrid Studio
+Comment=Assign instructors and build weekly timetables
+Exec=coursegrid-studio-gui
+Icon=x-office-calendar
+Terminal=false
+Categories=Education;
