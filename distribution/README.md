@@ -13,6 +13,8 @@ Both installers include Python and OR-Tools. See the [user guide](../user-guide/
 
 Download [SHA256SUMS](https://github.com/agarciam/coursegrid-studio/releases/download/v2.1.0/SHA256SUMS) into the same folder as the installers. A copy is also tracked [here](SHA256SUMS). On Linux, download both installers and run `sha256sum -c SHA256SUMS`, or verify only the Debian package with `grep 'coursegrid-studio_2.1.0_amd64.deb$' SHA256SUMS | sha256sum -c -`. On Windows run `Get-FileHash .\CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe -Algorithm SHA256` in PowerShell and compare the entire hash with the matching entry in SHA256SUMS.
 
+<a id="release-210" name="release-210"></a>
+
 ## Release 2.1.0
 
 CourseGrid Studio 2.1.0 is the first release for Windows x64 and Ubuntu/Debian amd64. Both installers use the same application source and include:

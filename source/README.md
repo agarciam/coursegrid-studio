@@ -2,6 +2,8 @@
 
 [Project overview](../README.md)
 
+<a id="development-environment" name="development-environment"></a>
+
 ## Development environment
 
 Run commands from the repository root. Use 64-bit Python 3.12.
@@ -72,6 +74,8 @@ On a dedicated Windows x64 test machine, run the following in PowerShell with ad
 .\source\packaging\windows\test-setup.ps1 -Setup .\distribution\CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe
 ```
 
+
+<a id="regression-experiments-and-coverage" name="regression-experiments-and-coverage"></a>
 
 ## Regression experiments and coverage
 

@@ -93,8 +93,8 @@ def teaching_cases():
     return {
         "01-start": _start(),
         "02-resources": _resource_rules(),
-        "03-gap-off": _reviewed(0),
-        "04-gap-on": _reviewed(5),
+        "03-gap-off": dict(_reviewed(0), blocks=[], preferences=[], settings=[]),
+        "04-gap-on": dict(_reviewed(5), blocks=[], preferences=[], settings=[]),
         "05-infeasible": _reviewed(5, conflict=True),
     }
 

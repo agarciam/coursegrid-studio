@@ -86,6 +86,8 @@ Grouped encoding shares placement choices among interchangeable sessions; labell
 
 The runner raises an error if the grouped report's hypothetical labelled count differs from the labelled solve's actual placement count; if actual counts differ for a fully fixed offer; if a generated offer is INFEASIBLE or MODEL_INVALID; or if two proven-optimal encodings have different objectives. A FEASIBLE/UNKNOWN result is permitted. The runner does not demand equal timetables or equal non-certified objectives. A successful script exit therefore does not mean that every comparison proved optimality.
 
+<a id="experiment-c-the-distributed-paired-offer" name="experiment-c-the-distributed-paired-offer"></a>
+
 ## Experiment C: the distributed paired offer
 
 `user-guide/examples/06-paired-offer.xlsx` is a separate, supplied eight-course comparison workbook. It is not an additional case loaded by `experiments/run.py`, and the CLI example generator does not recreate it. Preserve the supplied workbook when regenerating examples.

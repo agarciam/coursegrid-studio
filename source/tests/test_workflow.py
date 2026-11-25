@@ -1,5 +1,6 @@
 """Regression checks for input compatibility, the shared model and the row audit."""
 from dataclasses import replace
+from pathlib import Path
 from threading import Event
 
 import pytest
@@ -10,7 +11,7 @@ from coursegrid_studio.examples import teaching_cases
 from coursegrid_studio.inputs import prepare
 from coursegrid_studio.model import Options, solve
 from coursegrid_studio.outputs import write_inputs
-from coursegrid_studio.tables import read_tables
+from coursegrid_studio.tables import headers, read_tables
 from coursegrid_studio.workflow import run
 
 
@@ -42,6 +43,44 @@ def test_teaching_cases(tmp_path, case, status, objective, gaps):
     else:
         assert any("END" in item["courses"] for item in report["diagnostics"])
         assert not (output / "timetable.csv").exists()
+
+
+@pytest.mark.parametrize("case", ["03-gap-off", "04-gap-on"])
+def test_gap_workbooks_match_generator_with_empty_direct_tables(tmp_path, case):
+    from openpyxl import load_workbook
+
+    source = Path(__file__).resolve().parents[2] / "user-guide" / "examples" / f"{case}.xlsx"
+    generated = workbook(tmp_path, case, teaching_cases()[case])
+    tables = read_tables(source)[0]
+    assert tables == read_tables(generated)[0]
+    earlier_tables = set(teaching_cases()["01-start"]) | set(teaching_cases()["02-resources"])
+    assert earlier_tables <= tables.keys()
+    book = load_workbook(source, read_only=True, data_only=True)
+    try:
+        for table in ("blocks", "preferences", "settings"):
+            assert list(book[table].values) == [tuple(headers(table))]
+            assert tables[table] == []
+    finally:
+        book.close()
+    without_empty = {name: rows for name, rows in tables.items()
+                     if name not in ("blocks", "preferences", "settings")}
+    assert prepare(tables) == prepare(without_empty)
+
+
+@pytest.mark.parametrize(("case", "table", "row", "objective", "time_cost", "gaps", "gap_cost"), [
+    ("03-gap-off", "blocks", dict(entity="instructor", id="I1", day="Mon", period=4), 3, 3, 0, 0),
+    ("04-gap-on", "preferences", dict(entity="instructor", id="I1", day="Mon", period=2, penalty=2), 5, 5, 0, 0),
+    ("04-gap-on", "settings", dict(key="avoidance_penalty", value=4), 4, 4, 0, 0),
+    ("04-gap-on", "blocks", dict(entity="instructor", id="I1", day="Mon", period=2), 10, 0, 2, 10),
+])
+def test_direct_tables_combine_with_reviewed_gap_cases(tmp_path, case, table, row,
+                                                     objective, time_cost, gaps, gap_cost):
+    tables = teaching_cases()[case]
+    tables[table].append(row)
+    report = run(workbook(tmp_path, case, tables), tmp_path / "result")
+    assert (report["status"], report["audit"]) == ("OPTIMAL", "passed")
+    assert (report["objective"], report["time_cost"], report["idle_periods"], report["gap_cost"]) == (
+        objective, time_cost, gaps, gap_cost)
 
 
 def test_grouped_and_labelled_share_model_and_objective(tmp_path):
