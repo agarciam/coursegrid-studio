@@ -24,8 +24,14 @@ PY
 )
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
-"$python" -m venv "$work/venv"
-builder="$work/venv/bin/python"
+# Reuse a prepared interpreter when environment creation is prohibited.
+if [[ -n ${COURSEGRID_BUILD_PYTHON:-} ]]; then
+    builder=$COURSEGRID_BUILD_PYTHON
+    [[ -x "$builder" ]] || { echo 'Build interpreter is not executable.' >&2; exit 1; }
+else
+    "$python" -m venv "$work/venv"
+    builder="$work/venv/bin/python"
+fi
 # Stage package inputs so setuptools never writes build copies into the repository.
 "$python" - "$repo" "$work/source" <<'PY_STAGE'
 import importlib.util
@@ -39,8 +45,10 @@ destination = Path(sys.argv[2])
 destination.mkdir()
 module.stage(destination)
 PY_STAGE
-"$builder" -m pip install --disable-pip-version-check --only-binary=:all: \
-    -c "$repo/source/packaging/runtime-constraints.txt" "$work/source" "pyinstaller==6.22.3"
+if [[ -z ${COURSEGRID_BUILD_PYTHON:-} ]]; then
+    "$builder" -m pip install --disable-pip-version-check --only-binary=:all: \
+        -c "$repo/source/packaging/runtime-constraints.txt" "$work/source" "pyinstaller==6.22.3"
+fi
 "$builder" -m PyInstaller --noconfirm --clean \
     --distpath "$work/frozen" --workpath "$work/freeze-work" "$recipe/CourseGridStudio.spec"
 

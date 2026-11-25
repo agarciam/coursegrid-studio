@@ -21,14 +21,18 @@ def stage(destination):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--no-build-isolation', action='store_true',
+                        help='Use build tools already available to this interpreter')
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix='coursegrid-wheel-') as directory:
         staging = Path(directory)
         stage(staging)
-        subprocess.run([sys.executable, '-m', 'pip', 'wheel', '--no-deps',
-                        '--wheel-dir', str(output), str(staging)], check=True)
+        command = [sys.executable, '-m', 'pip', 'wheel', '--no-deps']
+        if args.no_build_isolation:
+            command.append('--no-build-isolation')
+        subprocess.run([*command, '--wheel-dir', str(output), str(staging)], check=True)
 
 
 if __name__ == '__main__':

@@ -56,7 +56,7 @@ Click **Help** or press **F1** for an offline guide to the example workflow and 
 
 ## Main functionalities: Validate, Diagnose, and Solve
 
-The desktop and command line use the same validation and scheduling workflow. Click **Solve** in the desktop or use the `solve` subcommand on the command line.
+The desktop and command line use the same validation and scheduling workflow.
 
 ### Validate
 
@@ -89,7 +89,7 @@ Use **Solve** to assign eligible instructors, periods and rooms while enforcing 
 Select an input and a writable results folder, adjust the search settings if needed, and click **Solve**, or run:
 
 ```bash
-coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/start --seconds 120 
+coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/start --seconds 120
 --workers 1 --seed 42 --encoding grouped
 ```
 
@@ -112,9 +112,9 @@ Click **Cancel** in the desktop or press **Ctrl+C** during a command-line run to
 | --- | --- |
 | **Input**, **Excel**, **CSV folder** | Enter a path or browse for an `.xlsx` workbook or a folder of CSV tables. |
 | **Results folder**, **Browse** | Choose a writable parent folder. Defaults to `runs` under the application's working directory. Diagnose and Solve create a new `run-<timestamp>` subfolder for each operation. Validate does not use this field. |
-| **Seconds** | `60`. Positive, finite solver search limit in seconds; model building, auditing and export take additional time. Applies to Solve. |
-| **Workers** | `1`. Integer from `1` to `128`; controls parallel CP-SAT search workers. More workers can change search results and increase resource use. Applies to Solve. |
-| **Seed** | `42`. Integer from `0` to `2147483647`; controls solver randomization. A fixed seed and one worker help reproduce searches, although time limits and runtime differences can affect results. Applies to Solve. |
+| **Seconds** | Positive, finite solver search limit in seconds; model building, auditing and export take additional time. Applies to Solve. Default=`60`. |
+| **Workers** | Integer from `1` to `128`; controls parallel CP-SAT search workers. More workers can change search results and increase resource use. Applies to Solve. Default=`1`. |
+| **Seed** | Integer from `0` to `2147483647`; controls solver randomization. A fixed seed and one worker help reproduce searches, although time limits and runtime differences can affect results. Applies to Solve. Default=`42`. |
 | **First feasible timetable** | Unchecked. When checked, stops search after the first feasible solution. Applies to Solve. |
 | **Help** (question-mark icon) | Opens the offline Quick Start guide; also available with F1. |
 | **About** (information icon) | Shows the application version, design credit, copyright and View MIT License action. |
@@ -133,7 +133,8 @@ Click **Cancel** in the desktop or press **Ctrl+C** during a command-line run to
 For example, this run allows five minutes of search with four workers and seed 7:
 
 ```bash
-coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/start-300s --seconds 300 --workers 4 --seed 7
+coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/start-300s
+--seconds 300 --workers 4 --seed 7
 ```
 
 These settings affect Solve only. Validate and Diagnose do not perform a solver search.
@@ -147,10 +148,11 @@ Use it when you need an initial workable schedule quickly. The first timetable m
 Leave this option unchecked to let the solver continue seeking a better objective and a proof of optimality within the Seconds limit. With either setting, the solver can finish sooner when it proves optimality or infeasibility. If no timetable is found before the search limit, the result can be `UNKNOWN`; enabling this option does not guarantee a timetable.
 
 ```bash
-coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/start-first --seconds 300 --first
+coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/start-first
+--seconds 300 --first
 ```
 
-This example allows up to five minutes of search but stops earlier when the first feasible timetable is found. In Spanish option syntax, use `--primera-solucion`. The setting applies only to Solve.
+This example allows up to five minutes of search but stops earlier when the first feasible timetable is found. The setting applies only to Solve.
 
 ### Model encoding
 
@@ -166,41 +168,42 @@ These commands show the default and the explicit alternative. Each uses a separa
 
 ```bash
 coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/grouped
-coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/labelled --encoding labelled
+coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/labelled
+--encoding labelled
 ```
 
 The first command is equivalent to adding `--encoding grouped`. For a controlled comparison, keep the input, Seconds, Workers, Seed and First feasible timetable setting the same for both runs.
 
 ### Command-line options
 
-The examples below assume the terminal is in the repository root and the installed command is available. For a source installation, activate its virtual environment first. On Linux, installed sample workbooks are also available under `/usr/share/coursegrid-studio/examples/`. Quote paths containing spaces.
+CLI commands and options are English-only; supported input workbooks and questionnaires may use English or Spanish. The examples below assume the terminal is in the repository root and the installed command is available. For a source installation, activate its virtual environment first. On Linux, installed sample workbooks are also available under `/usr/share/coursegrid-studio/examples/`. Quote paths containing spaces.
 
 | Option | Applies to | Default / explanation |
 | --- | --- | --- |
-| `--input PATH`, `--entrada PATH` | `validate`, `diagnose`, `solve` | Required. An `.xlsx` workbook or CSV table folder. |
-| `--output PATH`, `--salida PATH` | `diagnose`, `solve` | `output`. Must be a new directory; existing result directories are not overwritten. |
-| `--seconds N`, `--segundos N` | `solve` | `60`. Positive, finite search limit in seconds; excludes model building, auditing and export. |
-| `--workers N`, `--trabajadores N` | `solve` | `1`. Integer from `1` to `128` for parallel search workers. |
-| `--seed N`, `--semilla N` | `solve` | `42`. Integer from `0` to `2147483647` for solver randomization. |
-| `--first`, `--primera-solucion` | `solve` | Off. Stop after the first feasible solution. |
+| `--input PATH` | `validate`, `diagnose`, `solve` | Required. An `.xlsx` workbook or CSV table folder. |
+| `--output PATH` | `diagnose`, `solve` | `output`. Must be a new directory; existing result directories are not overwritten. |
+| `--seconds N` | `solve` | `60`. Positive, finite search limit in seconds; excludes model building, auditing and export. |
+| `--workers N` | `solve` | `1`. Integer from `1` to `128` for parallel search workers. |
+| `--seed N` | `solve` | `42`. Integer from `0` to `2147483647` for solver randomization. |
+| `--first` | `solve` | Off. Stop after the first feasible solution. |
 | `--encoding grouped` | `solve` | Default. Groups interchangeable course sessions to reduce equivalent placement choices. |
 | `--encoding labelled` | `solve` | Models sessions separately. Enforces the same scheduling rules and objective; useful for comparison experiments. |
 | `-h`, `--help` | Main command or any subcommand | Show usage and available options. |
 | `--version` | Main command | Print the application version. |
 
-Additional commands and compatibility forms:
+Additional commands and compact syntax:
 
 ```bash
 coursegrid-studio --help
 coursegrid-studio solve --help
 coursegrid-studio --version
 coursegrid-studio examples generated-examples
-coursegrid-studio --entrada user-guide/examples/01-start.xlsx --salida runs/first --primera-solucion
-coursegrid-studio --validar --entrada user-guide/examples/01-start.xlsx
-coursegrid-studio --diagnosticar --entrada user-guide/examples/01-start.xlsx --salida runs/diagnosis
+coursegrid-studio --input user-guide/examples/01-start.xlsx --output runs/first --first
+coursegrid-studio validate --input user-guide/examples/01-start.xlsx
+coursegrid-studio diagnose --input user-guide/examples/01-start.xlsx --output runs/diagnosis
 ```
 
-`examples DIRECTORY` generates synthetic workbooks and a template in a new directory. In the compact form without a subcommand, the default action is Solve; `--validar` selects Validate and `--diagnosticar` selects Diagnose. Search options affect only Solve, including when supplied in the compact form.
+`examples DIRECTORY` generates synthetic workbooks and a template in a new directory. In the compact form without a subcommand, the default action is Solve; use `validate` for Validate and `diagnose` for Diagnose. Search options affect only Solve, including when supplied in the compact form.
 
 The CLI prints its report as JSON after progress messages. Exit codes are `0` for success, `1` for input/application errors or an invalid model, `2` for infeasibility, an unresolved search (`UNKNOWN`), or diagnostic findings, and `130` for cancellation.
 

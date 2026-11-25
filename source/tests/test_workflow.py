@@ -79,6 +79,21 @@ def test_spanish_csv_reaches_same_workflow(tmp_path):
     assert report["assignments"] == {"C1": "001"}
     assert report["time_cost"] == 4
     assert report["audit"] == "passed"
+    # The English-only interface must still accept the Spanish input schema.
+    import json
+    from coursegrid_studio.cli import main
+
+    assert main(["validate", "--input", str(directory)]) == 0
+    for encoding in ("grouped", "labelled"):
+        cli_output = tmp_path / encoding
+        assert main(["solve", "--input", str(directory), "--output", str(cli_output),
+                     "--encoding", encoding, "--seconds", "10", "--workers", "1", "--seed", "42"]) == 0
+        cli_report = json.loads((cli_output / "summary.json").read_text())
+        assert cli_report["status"] == "OPTIMAL"
+        assert cli_report["objective"] == report["objective"] == 9
+        assert cli_report["time_cost"] == 4
+        assert cli_report["audit"] == "passed"
+        assert cli_report["assignments"] == {"C1": "001"}
     with pytest.raises(FileExistsError):
         run(directory, output)
 

@@ -26,16 +26,16 @@ def _interrupt(event):
 
 
 def _input_options(parser, output=True):
-    parser.add_argument("--input", "--entrada", required=True, type=Path, help="XLSX workbook or CSV folder")
+    parser.add_argument("--input", required=True, type=Path, help="XLSX workbook or CSV folder")
     if output:
-        parser.add_argument("--output", "--salida", type=Path, default=Path("output"), help="New results folder")
+        parser.add_argument("--output", type=Path, default=Path("output"), help="New results folder")
 
 
 def _solve_options(parser):
-    parser.add_argument("--seconds", "--segundos", type=float, default=60, help="Search limit in seconds")
-    parser.add_argument("--workers", "--trabajadores", type=int, default=1, help="CP-SAT workers")
-    parser.add_argument("--seed", "--semilla", type=int, default=42, help="CP-SAT seed")
-    parser.add_argument("--first", "--primera-solucion", action="store_true", help="Stop after the first incumbent")
+    parser.add_argument("--seconds", type=float, default=60, help="Search limit in seconds")
+    parser.add_argument("--workers", type=int, default=1, help="CP-SAT workers")
+    parser.add_argument("--seed", type=int, default=42, help="CP-SAT seed")
+    parser.add_argument("--first", action="store_true", help="Stop after the first incumbent")
     parser.add_argument("--encoding", choices=("grouped", "labelled"), default="grouped")
 
 
@@ -44,12 +44,7 @@ def main(argv=None):
     # Accept a compact option-only invocation in addition to subcommands.
     option_only = bool(args and args[0].startswith("-") and args[0] not in ("--help", "-h", "--version"))
     if option_only:
-        command = "solve"
-        for flag, action in (("--validar", "validate"), ("--diagnosticar", "diagnose")):
-            if flag in args:
-                command = action
-                args.remove(flag)
-        args.insert(0, command)
+        args.insert(0, "solve")
     parser = argparse.ArgumentParser(prog="coursegrid-studio", description="Assign instructors and build weekly timetables.")
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -59,9 +54,7 @@ def main(argv=None):
     for action, help_text in (("validate", "Check syntax, references and intake decisions"),
                               ("diagnose", "Check necessary calendar and load bounds")):
         mode_parser = sub.add_parser(action, help=help_text)
-        _input_options(mode_parser, output=action == "diagnose" or option_only)
-        if option_only:
-            _solve_options(mode_parser)
+        _input_options(mode_parser, output=action == "diagnose")
     example = sub.add_parser("examples", help="Generate synthetic input workbooks and a template")
     example.add_argument("output", type=Path)
     parsed = parser.parse_args(args)
