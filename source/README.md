@@ -12,7 +12,7 @@ python -m pip install -c source/packaging/runtime-constraints.txt -e ".[test]"
 
 On Windows use `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1`. Dependencies are OR-Tools 9.15.6755 and openpyxl 3.1.5; runtime transitive versions are pinned in packaging/runtime-constraints.txt.
 
-The authoritative package is source/src/coursegrid_studio. Packaging stages installed code, runtime metadata, license notices and user-guide/examples in temporary directories. Never edit generated copies. Only current build inputs and vendor dependencies are retained in source/.build-cache/current. Obsolete application copies and build extractions have been removed.
+The authoritative package is source/src/coursegrid_studio. Packaging stages installed code, runtime metadata, license notices and user-guide/examples in temporary directories. Never edit generated copies. Only current build inputs and vendor dependencies are retained in source/.build-cache/current.
 
 # Test and build installers
 
@@ -38,7 +38,7 @@ sudo apt install python3.12 python3.12-venv libpython3.12t64 python3-tk dpkg-dev
 PYTHON=/usr/bin/python3.12 bash source/packaging/linux/build-deb.sh distribution
 ```
 
-The script creates the updated `.deb` and its SHA-256 checksum in distribution/ by default. Close the application, then reinstall from the repository root:
+The script creates the `.deb` and its SHA-256 checksum in distribution/ by default. Close the application, then reinstall from the repository root:
 
 ```bash
 sudo apt install --reinstall ./distribution/coursegrid-studio_2.1.0_amd64.deb
@@ -91,12 +91,10 @@ The [user guide catalog](../user-guide/README.md#complete-example-and-template-c
 Execute `python -m pytest` and `node --test user-guide/forms/tests/intake.test.cjs` from the root. These are functional regression checks, not published timing measurements. The installer checks use the bundled 01 workbook and actual desktop controls to require OPTIMAL, objective 0, audit passed, HTML export, working help/license resources, visible objective/audit details, Clear behavior, and absence of Save examples. Linux CI also validates and solves that workbook through the installed CLI. Windows test-setup.ps1 installs, exercises, and uninstalls its test installation on a dedicated Windows host. None of these installer checks runs the full factorial benchmark.
 
 
-## Latest release: 2.1.0 (rebuilt 2026-11-24)
+## Release 2.1.0
 
-Both installers are built from the same current source and report application version 2.1.0. The release adds Clear on the main toolbar, objective/audit status, detailed costs/bounds/model counts/timings, validation counts, and diagnostic findings. Save examples has been removed from the GUI and offline help; CLI example generation remains available. The comprehensive example/experiment manuals accompany the source. Solver rules, schemas, bilingual Forms, and public solve/validate/diagnose commands are unchanged.
+The first release uses application version 2.1.0 for the Python package, Linux installer, Windows installer, and citation. Both installers are built from the same source. See the [release details](../distribution/README.md#release-210) for features and downloads.
 
-Current deliverables are in distribution/ with a matching SHA256SUMS. Both updated installers are kept only in distribution/. The latest source, wheel, package metadata, citation, and both installers use 2.1.0. Older generated copies and old release binaries are not retained in the working tree. Vendor CPython/Tk/VC runtime dependencies retain their own upstream version numbers.
+Deliverables are stored in distribution/ with matching SHA256SUMS. Synthetic example generation is available through the CLI examples command. The desktop provides Validate, Diagnose, Solve, Cancel, Open result, and Clear, with detailed result reporting. The [user guide](../user-guide/README.md) describes the interface and input formats.
 
-Verification: 20 Python tests including actual Tk controls, three Forms tests, CLI example solve, quick teaching reproduction, Linux package GUI check, and Windows payload source/examples inspection. The installer smoke check explicitly requires Clear and the detailed summary and rejects Save examples. Linux system installation still requires the user's sudo password. Native Windows install/uninstall remains a separate check using test-setup.ps1; Linux cross-building and inspecting the Windows setup cannot substitute for that test.
-
-Close the existing desktop before reinstalling. Replacing files does not update an already running process. GitHub source and release assets must be uploaded separately after reviewing these local changes; editing the working tree does not replace remote assets. See distribution/README.md for the publication checklist.
+Validation includes 20 Python tests with actual Tk interaction, three Forms tests, a CLI solve, the teaching reproduction check, the Linux package GUI check, and comparison of the Windows payload source and examples with the repository. Native Windows installation/uninstallation must be checked with test-setup.ps1; payload inspection on Linux does not replace this platform test.

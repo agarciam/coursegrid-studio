@@ -118,7 +118,7 @@ For the paper's model-size comparisons, pair placement counts by case and encodi
 
 ## Preservation, limitations, and troubleshooting
 
-No archived paper-results dataset is supplied as tracked experiment input. Existing `experiments/output/` folders are ignored local verification outputs, not automatically the paper's reported results. Preserve them and use a fresh subdirectory for each new measurement. Obsolete installer extractions have been removed; no empirical workbook is part of the public synthetic experiment design.
+No archived paper-results dataset is supplied as tracked experiment input. Existing `experiments/output/` folders are ignored local verification outputs, not automatically the paper's reported results. Preserve them and use a fresh subdirectory for each new measurement. No empirical workbook is part of the public synthetic experiment design.
 
 The workflow refuses existing destinations. The runner stages a complete experiment in a temporary sibling directory and publishes it only when successful; an exception removes the staged experiment. Review terminal errors rather than assuming a partial destination contains valid results. Use a different folder for retries. If imports fail, install the package in the interpreter used for the command. If a version check fails, use the documented source/version. Increase `--seconds` for a separately labelled sensitivity experiment when results are UNKNOWN or FEASIBLE; do not overwrite the default experiment. Time limits, CPU performance, Python/OR-Tools versions, and solver settings affect timings and incumbents.
 
@@ -145,8 +145,8 @@ For each requested seed, the runner executes the following 12 offer cases, with 
 
 The complete case identifier prefixes a row with `s11-`, `s22-`, or `s33-` for the default design. For example, the final default case is `s33-b55-l2-f4`.
 
-## Current verification outputs
+## Verification and objective interpretation
 
-Only current local checks are retained under output/: documentation-check contains individual workbook checks, documentation-paired-labelled contains the labelled paired-offer solve, documentation-one-seed contains the 29-row seed-11 experiment, and release-quick contains the five-case quick check. These are ignored verification results, not the paper's archived evidence. The complete three-seed design is documented above; it was not re-executed for the desktop release.
+The teaching cases and one-seed design provide quick functional checks. Local verification outputs belong under output/ and are excluded from Git; they are not the paper's archived evidence. Use the full three-seed command for the complete design.
 
 To reconstruct an audited objective use `subject_weight * subject_cost + time_weight * time_cost + gap_cost`. Do not add idle_periods directly to the objective. Timings and incomplete-search results depend on the machine and limit. Inspect status, bound, and audit with the objective.

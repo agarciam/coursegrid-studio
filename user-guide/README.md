@@ -11,41 +11,26 @@ Download the installer for your platform from [distribution](../distribution/REA
 | Windows x64 | Run `CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe`. Open **CourseGrid Studio** from the Start menu. |
 | Ubuntu 24.04 LTS or Debian 13, x64 | From the download folder run `sudo apt install ./coursegrid-studio_2.1.0_amd64.deb`. Open **CourseGrid Studio** from the application menu or run `coursegrid-studio-gui`. |
 
-## Reinstall or update the desktop application
+## Reinstall the desktop application
 
-Close CourseGrid Studio and download the replacement installer for your platform from [distribution](../distribution/README.md). Use the newly downloaded file even if its name and version match the installed copy; a rebuilt installer can contain fixes under the same version number. Save any edited inputs or results stored inside the application installation folder to a separate folder before reinstalling.
+Close CourseGrid Studio and save edited inputs and results outside its installation folder. Use the installer from [distribution](../distribution/README.md).
 
-**Windows x64:** Run the replacement `CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe` and complete the installation. It replaces the application in its installation folder. Then reopen **CourseGrid Studio** from the Start menu.
+**Windows x64:** Execute CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe, complete installation, and reopen CourseGrid Studio from Start.
 
-**Linux (Ubuntu or Debian):** From the folder containing the replacement `.deb`, run:
+**Linux (Ubuntu or Debian):** From the folder containing the installer:
 
 ```bash
 sudo apt install --reinstall ./coursegrid-studio_2.1.0_amd64.deb
+coursegrid-studio-gui
 ```
 
-For a local source build, both updated installers are in `distribution/`. From the project root use `sudo apt install --reinstall ./distribution/coursegrid-studio_2.1.0_amd64.deb`, or enter `distribution/` first and use the command above.
+From the project root, use `sudo apt install --reinstall ./distribution/coursegrid-studio_2.1.0_amd64.deb`. For development environment setup and source installation, see [source/README.md](../source/README.md#development-environment).
 
-`--reinstall` replaces the installed files even when the package version is unchanged. Then reopen **CourseGrid Studio** or run `coursegrid-studio-gui`.
-
-To check the replacement installation, press **F1** to open Quick Start, or click **About** and select **View MIT License**. On Linux, you can also validate the installed sample:
+Press F1 for Quick Start or use About → View MIT License. On Linux, validate the installed sample with:
 
 ```bash
 coursegrid-studio validate --input /usr/share/coursegrid-studio/examples/01-start.xlsx
 ```
-
-For a source installation, reinstall using the project's virtual environment from the directory containing `pyproject.toml`:
-
-```bash
-# Linux
-.venv/bin/python -m pip install --force-reinstall --no-deps .
-```
-
-```powershell
-# Windows PowerShell
-.\.venv\Scripts\python.exe -m pip install --force-reinstall --no-deps .
-```
-
-These source commands replace the application package while keeping the existing dependencies. Use them for code updates within the same version; follow the source installation steps below when dependencies also change. Activate that virtual environment when running its command-line tools.
 
 ## Uninstall the desktop application
 
@@ -334,7 +319,7 @@ coursegrid-studio examples experiments/output/regenerated-examples
 
 The CLI `examples` command creates 01–05 workbooks, 01-start-csv/, 07-forms-intake.xlsx, template.xlsx, and forms-template.xlsx. **They do not generate 06-paired-offer.xlsx.** The supplied 06 workbook is a separately maintained comparison input. The generator requires a new destination; preserve edited templates and the supplied examples. Installer builds copy the entire user-guide/examples directory, including 06, so bundled examples have broader coverage than generated examples.
 
-There is no distributed public 08 example in this catalog. Obsolete extracted build payloads have been removed; only the synthetic examples listed here belong to the current distribution. The [experiment README](../experiments/README.md) covers every supported synthetic benchmark and explains where new outputs belong.
+Only the synthetic examples listed here belong to this distribution; there is no public 08 example. The [experiment README](../experiments/README.md) covers every supported synthetic benchmark and explains where new outputs belong.
 
 
 # Input reference
@@ -466,4 +451,4 @@ Use a writable, new results directory. Run Validate first and resolve missing co
 
 Validate displays the validated course and instructor counts and any review exceptions. Diagnose displays the number of diagnostic findings and their messages. Solve displays the returned objective and best bound, audit outcome, costs, model size, and timings. Fields that are unavailable (for example an objective when no timetable was found) are omitted rather than displayed as zero. A cancellation request is reported separately from the solver status, since an audited incumbent may still be available. Subject and time costs are shown before weighting; the total objective is `subject_weight * subject_cost + time_weight * time_cost + gap_cost`. For the first example both raw costs and gap cost are zero, so objective 0 is expected. Timings vary across machines.
 
-The latest rebuilt 2.1.0 installers for Linux and Windows include these report details and Clear. Example creation is available through the CLI `examples` command; there is no Save examples desktop button. Close all old windows before reinstalling, since an already running process keeps the old interface.
+CourseGrid Studio 2.1.0 includes these report details and Clear on Linux and Windows. Use the supplied examples or generate them with the CLI `examples` command.

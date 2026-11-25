@@ -11,35 +11,33 @@ Both installers include Python and OR-Tools. See the [user guide](../user-guide/
 
 Download [SHA256SUMS](https://github.com/agarciam/coursegrid-studio/releases/download/v2.1.0/SHA256SUMS) into the same folder as the installers. A copy is also tracked [here](SHA256SUMS). On Linux, download both installers and run `sha256sum -c SHA256SUMS`, or verify only the Debian package with `grep 'coursegrid-studio_2.1.0_amd64.deb$' SHA256SUMS | sha256sum -c -`. On Windows run `Get-FileHash .\CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe -Algorithm SHA256` in PowerShell and compare the entire hash with the matching entry in SHA256SUMS.
 
-## Latest release: 2.1.0, rebuilt 2026-11-24
+## Release 2.1.0
 
-Both local installers are built from the same updated source. Changes:
+CourseGrid Studio 2.1.0 is the first release for Windows x64 and Ubuntu/Debian amd64. Both installers use the same application source and include:
 
-- Clear appears on the main toolbar and empties the log without deleting inputs/results.
-- The status includes objective and audit; the log shows bounds, costs, weights, idle periods, model size, and timings.
-- Validate reports input counts; Diagnose shows finding counts and explanations.
-- The Save examples desktop button is removed. Use the supplied examples or the CLI examples command.
-- The manuals describe every example, template, experiment factor, and output.
+- Desktop and CLI operations for Validate, Diagnose, and Solve.
+- Objective and audit status, bounds, costs, weights, idle periods, model size, and timings.
+- A Clear control for the displayed log, preserving input files and saved results.
+- Excel and CSV inputs, synthetic examples, and editable templates.
+- English and Spanish Google Forms intake scripts and administrative review.
+- Audited Excel, CSV, and HTML timetable exports.
+- Documented teaching cases and grouped/labelled encoding experiments.
 
-The version remains 2.1.0 for both platforms. Older local application builds have been removed. Both updated installers are kept in this directory; no installer copies are kept at the project root. Always verify the current SHA256SUMS, since older same-version downloads have different hashes.
+Both installers and their matching SHA256SUMS are in this directory. Application version 2.1.0 is shared by the source, Python package, citation, and installers.
 
-## Install the current build
+## Installation
 
-Close every existing CourseGrid Studio window. From the repository root on Linux:
+Follow the [user guide](../user-guide/README.md#install-the-desktop-application). From the repository root on Linux:
 
 ```bash
 cd distribution
 sha256sum -c SHA256SUMS
-sudo apt install --reinstall ./coursegrid-studio_2.1.0_amd64.deb
+sudo apt install ./coursegrid-studio_2.1.0_amd64.deb
 coursegrid-studio-gui
 ```
 
-On Windows, close the desktop, run this directory's updated setup, and reopen it from Start. The fresh interface has Clear beside Open result and no Save examples. An old running process must be closed even after reinstalling.
+On Windows, execute CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe and open CourseGrid Studio from Start. Close the desktop before reinstalling on either platform.
 
-## Publish these files to GitHub
+## Publishing the release
 
-Binaries are release assets and ignored by Git. Commit and push the updated source and READMEs. Edit the existing v2.1.0 release and replace both installer assets plus SHA256SUMS together with the three files from this directory; update the release description with the notes above. Do not mix old checksums with new installers. If GitHub has locked the existing release as immutable, publish a new consistently versioned release instead; this working tree does not bypass that restriction.
-
-These are local deliverables until uploaded. Existing GitHub downloads are not automatically replaced. The private repository's download links require repository access.
-
-Both installers were built on Linux. The Linux payload and GUI can be exercised here; the Windows setup requires native installation/uninstallation verification on Windows before claiming a fully platform-tested release.
+Installer binaries are GitHub Release assets and are excluded from Git history. Create release tag v2.1.0 at the source commit, use the title CourseGrid Studio 2.1.0, and attach both installers and SHA256SUMS from this directory. Use the feature list above as the release description. Download links require repository access when the repository is private.
