@@ -5,7 +5,6 @@ __pycache__/
 build/
 dist/
 runs/
-release-assets/
 *.deb
 *.exe
 *.whl
@@ -16,3 +15,5 @@ datos_reales/
 source/.build-cache/
 experiments/output/
 *.deb.sha256
+
+.idea/
