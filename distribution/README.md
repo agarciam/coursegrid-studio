@@ -1,4 +1,6 @@
-# CourseGrid Studio 2.1.0 distribution
+# CourseGrid Studio distribution
+
+[Project overview](../README.md)
 
 Download installers from the [v2.1.0 release](https://github.com/agarciam/coursegrid-studio/releases/tag/v2.1.0).
 
@@ -41,3 +43,11 @@ On Windows, execute CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe and open Cours
 ## Publishing the release
 
 Installer binaries are GitHub Release assets and are excluded from Git history. Create release tag v2.1.0 at the source commit, use the title CourseGrid Studio 2.1.0, and attach both installers and SHA256SUMS from this directory. Use the feature list above as the release description. Download links require repository access when the repository is private.
+
+---
+
+Part of the [CourseGrid Studio](https://github.com/agarciam/coursegrid-studio) project.
+
+Developed by Andrés García.
+
+See the main repository for licensing and citation information.

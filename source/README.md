@@ -1,5 +1,7 @@
 # CourseGrid Studio source
 
+[Project overview](../README.md)
+
 ## Development environment
 
 Run commands from the repository root. Use 64-bit Python 3.12.
@@ -98,3 +100,11 @@ The first release uses application version 2.1.0 for the Python package, Linux i
 Deliverables are stored in distribution/ with matching SHA256SUMS. Synthetic example generation is available through the CLI examples command. The desktop provides Validate, Diagnose, Solve, Cancel, Open result, and Clear, with detailed result reporting. The [user guide](../user-guide/README.md) describes the interface and input formats.
 
 Validation includes 20 Python tests with actual Tk interaction, three Forms tests, a CLI solve, the teaching reproduction check, the Linux package GUI check, and comparison of the Windows payload source and examples with the repository. Native Windows installation/uninstallation must be checked with test-setup.ps1; payload inspection on Linux does not replace this platform test.
+
+---
+
+Part of the [CourseGrid Studio](https://github.com/agarciam/coursegrid-studio) project.
+
+Developed by Andrés García.
+
+See the main repository for licensing and citation information.

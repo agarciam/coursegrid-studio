@@ -1,4 +1,6 @@
-# Scheduling experiments
+# CourseGrid Studio experiments
+
+[Project overview](../README.md)
 
 This README documents every experiment implemented by [run.py](run.py) and [offers.py](offers.py), the separate paired workbook experiment, output interpretation, and the boundary between demonstrations, regression tests, and paper evidence. The [user guide example catalog](../user-guide/README.md#complete-example-and-template-catalog) describes every distributed input and its expected behavior.
 
@@ -150,3 +152,11 @@ The complete case identifier prefixes a row with `s11-`, `s22-`, or `s33-` for t
 The teaching cases and one-seed design provide quick functional checks. Local verification outputs belong under output/ and are excluded from Git; they are not the paper's archived evidence. Use the full three-seed command for the complete design.
 
 To reconstruct an audited objective use `subject_weight * subject_cost + time_weight * time_cost + gap_cost`. Do not add idle_periods directly to the objective. Timings and incomplete-search results depend on the machine and limit. Inspect status, bound, and audit with the objective.
+
+---
+
+Part of the [CourseGrid Studio](https://github.com/agarciam/coursegrid-studio) project.
+
+Developed by Andrés García.
+
+See the main repository for licensing and citation information.

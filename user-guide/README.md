@@ -1,4 +1,6 @@
-# CourseGrid Studio
+# CourseGrid Studio user guide
+
+[Project overview](../README.md)
 
 CourseGrid Studio creates weekly course timetables. It assigns instructors, time slots and rooms, checks the result against the input rules, and exports Excel, CSV and HTML. Use an Excel workbook or a folder of CSV tables as input.
 
@@ -452,3 +454,11 @@ Use a writable, new results directory. Run Validate first and resolve missing co
 Validate displays the validated course and instructor counts and any review exceptions. Diagnose displays the number of diagnostic findings and their messages. Solve displays the returned objective and best bound, audit outcome, costs, model size, and timings. Fields that are unavailable (for example an objective when no timetable was found) are omitted rather than displayed as zero. A cancellation request is reported separately from the solver status, since an audited incumbent may still be available. Subject and time costs are shown before weighting; the total objective is `subject_weight * subject_cost + time_weight * time_cost + gap_cost`. For the first example both raw costs and gap cost are zero, so objective 0 is expected. Timings vary across machines.
 
 CourseGrid Studio 2.1.0 includes these report details and Clear on Linux and Windows. Use the supplied examples or generate them with the CLI `examples` command.
+
+---
+
+Part of the [CourseGrid Studio](https://github.com/agarciam/coursegrid-studio) project.
+
+Developed by Andrés García.
+
+See the main repository for licensing and citation information.
