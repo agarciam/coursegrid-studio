@@ -7,20 +7,19 @@ from threading import Event, Thread
 import webbrowser
 
 from . import __version__
-from .examples import generate_examples
 from .model import Options
 from .workflow import run
 
 
 QUICK_START = """Create your first timetable
 
-1. Click Save examples and choose a folder. CourseGrid Studio creates a new examples subfolder and selects 01-start.xlsx in Input automatically.
+1. Click Excel and open 01-start.xlsx from the supplied examples folder. Linux installs examples in /usr/share/coursegrid-studio/examples; Windows provides a CourseGrid Studio Example Files shortcut.
 
 2. Choose a writable Results folder using Browse. Each Solve or Diagnose operation creates a new run subfolder there.
 
 3. Click Validate to check the input. Wait for VALIDATED in the status and log. Validation does not create a timetable.
 
-4. Click Solve to generate the timetable. With 01-start.xlsx, the expected result is OPTIMAL.
+4. Click Solve to generate the timetable. With 01-start.xlsx, the expected result is OPTIMAL, objective 0, and audit passed. The log shows the objective, best bound, cost breakdown, model size, and timings.
 
 5. Click Open result to view the timetable in your browser.
 
@@ -33,6 +32,8 @@ Search settings
 Seconds limits solver search time (default 60). Workers controls parallel search (default 1). Seed controls search randomization (default 42). First feasible timetable stops after the first valid schedule; leave it unchecked to continue improving the result within the search limit.
 
 Diagnose checks for capacity and placement contradictions without solving. Cancel requests that an active Solve stop. Open result displays the timetable when available, otherwise the diagnostic report.
+
+Clear empties the displayed log without changing inputs, saved results, or an active operation.
 
 Press F1 or click Help to open this guide offline.
 """
@@ -90,6 +91,38 @@ def _help_icon(tk, parent, symbol):
     return image
 
 
+def _report_lines(report):
+    """Present completed workflow reports without inventing unavailable values."""
+    lines = [report["status"]]
+    fields = (
+        ("courses", "Courses"), ("instructors", "Instructors"),
+        ("objective", "Objective"), ("bound", "Best bound"), ("audit", "Audit"),
+        ("subject_cost", "Subject cost (before weight)"),
+        ("time_cost", "Time cost (before weight)"), ("idle_periods", "Idle periods"),
+        ("gap_cost", "Gap cost"), ("placement_variables", "Placement variables"),
+        ("labelled_placement_variables", "Labelled placement variables"),
+    )
+    for key, label in fields:
+        if report.get(key) is not None:
+            lines.append(f"{label}: {report[key]}")
+    if "weights" in report:
+        weights = report["weights"]
+        lines.append(f"Objective weights: subject={weights['subject']}, time={weights['time']}")
+    for key, label in (("build_seconds", "Model build"), ("first_seconds", "First solution"),
+                       ("search_seconds", "Search")):
+        if report.get(key) is not None:
+            lines.append(f"{label}: {report[key]:.3f} s")
+    if report.get("cancelled"):
+        lines.append("Cancellation requested")
+    if "diagnostics" in report:
+        findings = report["diagnostics"]
+        lines.append(f"Diagnostic findings: {len(findings)}")
+        lines.extend(f"  {finding['message']}" for finding in findings)
+    for exception in report.get("review_exceptions", ()):
+        lines.append(f"Review exception: {exception}")
+    return lines
+
+
 def _window(tk, ttk, filedialog, messagebox):
     root = tk.Tk()
     root.title("CourseGrid Studio")
@@ -136,7 +169,7 @@ def _window(tk, ttk, filedialog, messagebox):
         ttk.Entry(settings, textvariable=variable, width=6).pack(side="left", padx=(0, 12))
     ttk.Checkbutton(settings, text="First feasible timetable", variable=first).pack(side="left")
 
-    status = tk.StringVar(value="Select an input workbook or save the synthetic examples.")
+    status = tk.StringVar(value="Select an Excel workbook or a CSV input folder.")
     ttk.Label(panel, textvariable=status, wraplength=650).grid(row=5, column=0, columnspan=3, sticky="w", pady=(12, 4))
     log = tk.Text(panel, height=7, wrap="word", state="disabled")
     log.grid(row=6, column=0, columnspan=3, sticky="nsew")
@@ -147,20 +180,14 @@ def _window(tk, ttk, filedialog, messagebox):
         log.see("end")
         log.configure(state="disabled")
 
+    def clear_log():
+        log.configure(state="normal")
+        log.delete("1.0", "end")
+        log.configure(state="disabled")
+
+
     def timestamp():
         return datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-
-    def examples():
-        folder = filedialog.askdirectory(title="Save examples in a new subfolder")
-        if folder:
-            target = Path(folder) / f"examples-{timestamp()}"
-            try:
-                generate_examples(target)
-            except (OSError, ValueError) as error:
-                messagebox.showerror("Examples", str(error))
-            else:
-                source.set(str(target / "01-start.xlsx"))
-                append(f"Saved examples and template in {target}.")
 
     def start(action):
         nonlocal active, destination
@@ -192,7 +219,7 @@ def _window(tk, ttk, filedialog, messagebox):
             except Exception as error:
                 messages.put(("error", str(error)))
             else:
-                messages.put(("done", report["status"]))
+                messages.put(("done", report))
 
         Thread(target=worker, daemon=True).start()
 
@@ -211,14 +238,15 @@ def _window(tk, ttk, filedialog, messagebox):
     controls.grid(row=4, column=0, columnspan=3, sticky="w")
     actions = []
     for label, command in (("Validate", lambda: start("validate")), ("Diagnose", lambda: start("diagnose")),
-                           ("Solve", lambda: start("solve")), ("Save examples", examples)):
+                           ("Solve", lambda: start("solve"))):
         button = ttk.Button(controls, text=label, command=command)
         button.pack(side="left", padx=(0, 5))
         actions.append(button)
     stop = ttk.Button(controls, text="Cancel", command=stop_search, state="disabled")
     stop.pack(side="left", padx=(0, 5))
     open_button = ttk.Button(controls, text="Open result", command=open_result, state="disabled")
-    open_button.pack(side="left")
+    open_button.pack(side="left", padx=(0, 5))
+    ttk.Button(controls, text="Clear", command=clear_log).pack(side="left")
 
     def poll():
         nonlocal active
@@ -232,8 +260,19 @@ def _window(tk, ttk, filedialog, messagebox):
                 if closing:
                     root.destroy()
                     return
-                status.set(text)
-                append(text)
+                if event == "done":
+                    report = text
+                    summary = [report["status"]]
+                    if report.get("objective") is not None:
+                        summary.append(f"Objective: {report['objective']}")
+                    if report.get("audit") is not None:
+                        summary.append(f"Audit: {report['audit']}")
+                    status.set(" | ".join(summary))
+                    for line in _report_lines(report):
+                        append(line)
+                else:
+                    status.set(text)
+                    append(text)
                 if destination and destination.exists():
                     append(f"Results folder {destination}")
                     open_button.configure(state="normal")

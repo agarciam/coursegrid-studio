@@ -55,6 +55,12 @@ def check_desktop(source, destination):
     buttons = [widget for container in panel.winfo_children()
                for widget in container.winfo_children() if isinstance(widget, ttk.Button)]
     solve = next(button for button in buttons if button.cget("text") == "Solve")
+    direct_buttons = [w for w in panel.winfo_children() if isinstance(w, ttk.Button)]
+    all_buttons = buttons + direct_buttons
+    if any(w.cget("text") == "Save examples" for w in all_buttons):
+        raise RuntimeError("The obsolete Save examples button is still present.")
+    clear = next(w for w in all_buttons if w.cget("text") == "Clear")
+    log = next(w for w in panel.winfo_children() if isinstance(w, tk.Text))
     checked = None
 
     def inspect():
@@ -66,6 +72,12 @@ def check_desktop(source, destination):
         report = reports[0]
         checked = json.loads(report.read_text(encoding="utf-8"))
         checked["html_export"] = report.with_name("timetable.html").is_file()
+        content = log.get("1.0", "end")
+        checked["desktop_summary"] = all(value in content for value in
+            ("Objective: 0", "Audit: passed", "Best bound:", "Placement variables:", "Search:"))
+        original_input = entries[0].get()
+        clear.invoke()
+        checked["clear_log"] = log.get("1.0", "end-1c") == "" and entries[0].get() == original_input
         root.destroy()
 
     root.after(100, solve.invoke)
@@ -78,6 +90,8 @@ def check_desktop(source, destination):
         "OPTIMAL", 0, "passed", True
     ):
         raise RuntimeError("The installed desktop did not return the expected audited optimum.")
+    if not checked["desktop_summary"] or not checked["clear_log"]:
+        raise RuntimeError("The desktop summary or Clear control failed its check.")
     checked["help_and_license"] = "passed"
     (destination / "installer-check.json").write_text(json.dumps(checked, indent=2), encoding="utf-8")
 

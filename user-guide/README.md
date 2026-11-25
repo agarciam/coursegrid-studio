@@ -23,6 +23,8 @@ Close CourseGrid Studio and download the replacement installer for your platform
 sudo apt install --reinstall ./coursegrid-studio_2.1.0_amd64.deb
 ```
 
+For a local source build, both updated installers are in `distribution/`. From the project root use `sudo apt install --reinstall ./distribution/coursegrid-studio_2.1.0_amd64.deb`, or enter `distribution/` first and use the command above.
+
 `--reinstall` replaces the installed files even when the package version is unchanged. Then reopen **CourseGrid Studio** or run `coursegrid-studio-gui`.
 
 To check the replacement installation, press **F1** to open Quick Start, or click **About** and select **View MIT License**. On Linux, you can also validate the installed sample:
@@ -61,7 +63,7 @@ sudo apt remove coursegrid-studio
 
 1. Click **Excel** and open `user-guide/examples/01-start.xlsx`. For the desktop installation, Windows exposes the sample through **CourseGrid Studio Example Files**. Linux installs the samples in `/usr/share/coursegrid-studio/examples/`.
 2. Select a writable results folder and click **Validate**. This checks the input tables and references.
-3. Click **Solve**, then **Open result**. The first example should report `OPTIMAL`, objective 0 and an audit that passed.
+3. Click **Solve**, then **Open result**. The status line should show `OPTIMAL | Objective: 0 | Audit: passed`. The log also shows the best bound, subject/time costs and their weights, idle periods and gap cost, placement-variable counts, model-build time, time to the first solution, search time, and the results folder.
 
 Click **Help** or press **F1** for an offline guide to the example workflow and loading your own input. The **About** button shows the version and design credit; **View MIT License** opens the full license in a read-only window.
 
@@ -127,9 +129,9 @@ Click **Cancel** in the desktop or press **Ctrl+C** during a command-line run to
 | **Workers** | `1`. Integer from `1` to `128`; controls parallel CP-SAT search workers. More workers can change search results and increase resource use. Applies to Solve. |
 | **Seed** | `42`. Integer from `0` to `2147483647`; controls solver randomization. A fixed seed and one worker help reproduce searches, although time limits and runtime differences can affect results. Applies to Solve. |
 | **First feasible timetable** | Unchecked. When checked, stops search after the first feasible solution. Applies to Solve. |
-| **Save examples** | Generates synthetic examples and a template in a new timestamped subfolder of the selected folder, then selects `01-start.xlsx`. |
 | **Help** (question-mark icon) | Opens the offline Quick Start guide; also available with F1. |
 | **About** (information icon) | Shows the application version, design credit, copyright and View MIT License action. |
+| **Clear** | Empties the displayed log. Inputs, status, saved results, and active operations are preserved; subsequent progress messages continue to appear. |
 | **Cancel** | Requests cancellation of an active Solve operation. |
 | **Open result** | Opens `timetable.html` when available, otherwise `diagnostic.txt`. |
 
@@ -228,6 +230,111 @@ Every Diagnose or Solve operation needs a new output directory on the command li
 | `assignments.csv` | Selected instructor for each course, when a solution exists. |
 
 Copy [template.xlsx](examples/template.xlsx) to prepare a new offer. See the [input reference](#input-reference) for the columns and scheduling rules. The [Google Forms guide](#create-a-google-form-for-instructor-intake) explains how to create an English or Spanish questionnaire and export a reviewed workbook. The scheduler accepts reviewed workbooks with English or Spanish table headers.
+
+
+## Complete example and template catalog
+
+All distributed teaching data is synthetic. The table below accounts for every workbook and CSV example in [examples/](examples/). Paths in commands are relative to the repository root. Activate the [development environment](../source/README.md#development-environment) for CLI commands; desktop users select the same workbook with **Excel** or the CSV directory with **CSV folder**, then **Validate** and **Solve**. Always choose a fresh results directory.
+
+| Input | Purpose | Expected outcome | Included in automated experiment runner? |
+| --- | --- | --- | --- |
+| [01-start.xlsx](examples/01-start.xlsx) | Small, hand-checkable joint staffing/time choice | OPTIMAL, objective 0 | Yes |
+| [01-start-csv/](examples/01-start-csv/) | Same input in separate CSV tables | OPTIMAL, objective 0 | No; alternative representation of 01 |
+| [02-resources.xlsx](examples/02-resources.xlsx) | Capacities, room types, multi-period sessions, fixed starts, clock breaks, instructor loads, and workshop blocks | OPTIMAL, objective 5 | Yes |
+| [03-gap-off.xlsx](examples/03-gap-off.xlsx) | Reviewed intake without a gap charge | OPTIMAL, objective 0; two idle periods | Yes |
+| [04-gap-on.xlsx](examples/04-gap-on.xlsx) | Same reviewed offer with gap penalty 5 | OPTIMAL, objective 3; zero idle periods | Yes |
+| [05-infeasible.xlsx](examples/05-infeasible.xlsx) | Deliberate contradiction between a fixed start and an availability block | INFEASIBLE; no timetable | Yes |
+| [06-paired-offer.xlsx](examples/06-paired-offer.xlsx) | Larger grouped/labelled model comparison | Reference optimum 7; proof depends on search limit | No; compare separately |
+| [07-forms-intake.xlsx](examples/07-forms-intake.xlsx) | English/Spanish questionnaire and coordinator-review exercise | Before intake: validation error. After the documented submission/review: OPTIMAL, objective 3 | No |
+| [template.xlsx](examples/template.xlsx) | Editable direct-input starter | Must be populated before validation | No |
+| [forms-template.xlsx](examples/forms-template.xlsx) | Editable reviewed-intake starter | Must be populated, submitted, synchronized, and reviewed | No |
+
+### 01: staffing and time preferences, Excel and CSV
+
+There is one Monday with periods 08:00–09:00 and 09:00–10:00, one 16-student group, one classroom of capacity 24, and one course INTRO requiring one meeting. I1 and I2 are eligible for subject S1 with ranks 1 and 2. Staffing rank cost is rank minus one and subject_weight is 2. I1 has a penalty of 3 in period 1. The optimum chooses I1 in period 2: staffing and time costs are both zero. I2 costs 2 after weighting, so choosing an instructor and choosing a time must be evaluated together.
+
+The CSV folder has courses.csv, days.csv, eligibility.csv, groups.csv, instructors.csv, periods.csv, preferences.csv, rooms.csv, and settings.csv. Each represents the correspondingly named Excel sheet. These two inputs exercise different import paths for the same scheduling rules; they are not independent experimental observations.
+
+```bash
+coursegrid-studio validate --input user-guide/examples/01-start.xlsx
+coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output experiments/output/start-excel
+coursegrid-studio validate --input user-guide/examples/01-start-csv
+coursegrid-studio solve --input user-guide/examples/01-start-csv --output experiments/output/start-csv
+```
+
+### 02: resources, fixed rules, and clock breaks
+
+The calendar is Monday–Wednesday with periods 08:00–09:00, 09:00–10:00, 11:00–12:00, and 12:00–13:00. A duration-two session cannot cross the 10:00–11:00 clock break. The group has 18 students and maximum daily load 2 occupied periods. Laboratory L1 has capacity 24; L2 has capacity 12 and is also blocked throughout. R1 and R2 are classrooms. The case combines several independent restrictions rather than simply testing a room-name match.
+
+LAB requires two duration-two meetings on distinct days, starting in period 1. Its second meeting is fixed to Wednesday in L1. Tuesday periods 1–2 are globally blocked, so the other LAB meeting is Monday. I2's minimum and maximum weekly load of 4 force I2 onto the laboratory course; I1 teaches the fixed-staffing WORK course. WORK requires two duration-one sessions forming a consecutive block in one classroom with minimum block length 2. Its first session is fixed to Tuesday period 3 in R1; the other follows in period 4. Wednesday's LAB meeting occupies two periods with penalty 2 each. The optimum has subject_cost 1 and time_cost 4, total 5, audit passed.
+
+```bash
+coursegrid-studio solve --input user-guide/examples/02-resources.xlsx --output experiments/output/resources
+```
+
+Inspect timetable.xlsx or timetable.html for the Monday/Wednesday labs, Tuesday workshop block, and consistent rooms. Fixed rules do not override capacity, clock breaks, or availability.
+
+### 03 and 04: reviewed intake and the gap tradeoff
+
+Both cases use Monday periods 1–4 (08:00–12:00), two instructors, two groups, and two classrooms. START is fixed for I1 in period 1. OTHER is fixed for I2 in period 4. I1 has a current reviewed response REV1 with decisions AVAILABLE, PREFERENCE, BLOCK, AVAILABLE. END has open staffing but is approved only for I1. I2 has no response and an explicit allow_no_response exception for fixed staffing; its fixed OTHER course remains permitted even though its recorded eligibility row is rejected. That fixed assignment does not authorize I2 for END.
+
+In 03, I1's gap penalty is zero. END goes to period 4, avoiding the period-2 preference charge but leaving periods 2 and 3 idle between meetings. Objective 0 includes zero gap charge despite two recorded idle periods. In 04, each idle period costs 5, so END goes to period 2 and pays avoidance_penalty 3, with no idle periods. Thus objective 3 is better than the alternative gap charge 10. These examples compare an objective setting; their input structures and review decisions otherwise agree.
+
+```bash
+coursegrid-studio solve --input user-guide/examples/03-gap-off.xlsx --output experiments/output/gap-off
+coursegrid-studio solve --input user-guide/examples/04-gap-on.xlsx --output experiments/output/gap-on
+```
+
+Compare objective, time_cost, idle_periods, gap_cost, assignments, and the actual timetable. Idle periods and charged gap cost are distinct fields.
+
+### 05: intentional infeasibility and diagnosis
+
+This adds a fixed END meeting in period 3 to the reviewed gap-on input. I1 is the only eligible instructor for END and period 3 is blocked. The workbook is structurally valid, so Validate succeeds; structural validation does not establish feasibility. Diagnose identifies the contradiction. Solve proves INFEASIBLE and writes reports and diagnostics without timetable exports.
+
+```bash
+coursegrid-studio validate --input user-guide/examples/05-infeasible.xlsx
+coursegrid-studio diagnose --input user-guide/examples/05-infeasible.xlsx --output experiments/output/infeasible-diagnosis
+coursegrid-studio solve --input user-guide/examples/05-infeasible.xlsx --output experiments/output/infeasible-solve
+```
+
+The Diagnose and Solve commands intentionally return exit code 2 for findings/infeasibility. This is the expected demonstration outcome. Read diagnostic.txt and summary.json rather than looking for a timetable.
+
+### 06: paired grouped/labelled comparison
+
+This supplied workbook contains eight courses, 32 duration-one meetings, four instructors, four groups of 20 students, one classroom, and one laboratory over five days with eight periods per day (07:00–15:00). Instructors have weekly load exactly 8 and daily maximum 4. Each group has daily maximum 6. Each course has daily maximum 2 and requires its meetings on a day to form a consecutive block. Staffing is open for the two subjects S-LAB and S-LEC. There are 16 instructor block rows, 40 preference rows, and two fixed sessions per course (16 fixed rows in total).
+
+```bash
+coursegrid-studio validate --input user-guide/examples/06-paired-offer.xlsx
+coursegrid-studio solve --input user-guide/examples/06-paired-offer.xlsx --output experiments/output/paired-example-grouped --encoding grouped --seconds 2 --workers 1 --seed 42
+coursegrid-studio solve --input user-guide/examples/06-paired-offer.xlsx --output experiments/output/paired-example-labelled --encoding labelled --seconds 2 --workers 1 --seed 42
+```
+
+Compare actual placement-variable counts: 1,214 grouped versus 2,366 labelled. A local grouped solve certified optimum 7, made up of subject_cost 4 and time_cost 3; gap_cost is zero. With a short limit, another execution can be FEASIBLE or UNKNOWN, so inspect status and bound as well as objective. For each exported solution require audit passed. Equivalent models need not return identical schedules. The [experiment design](../experiments/README.md#experiment-c-the-distributed-paired-offer) explains how this differs from the default factorial benchmark.
+
+### 07: Forms intake, including English and Spanish
+
+This is a preparation workbook based on the gap-on example, with empty reception and availability sheets and only manual eligibility rows for the fixed courses. Before collecting responses it intentionally fails validation with a current-response error for I1. It is not a ready-to-solve copy of 04.
+
+Follow [the complete questionnaire instructions](#create-a-google-form-for-instructor-intake): upload 07-forms-intake.xlsx to Google Sheets, install forms/Intake.gs, forms/Review.gs, and forms/appsscript.json, and execute setupIntake for English or setupIntakeSpanish for Spanish. Submit as I1 with S-END at rank 1 and Monday answers Available, Prefer to avoid, Unavailable, Available (or their documented Spanish equivalents). Keep I2 without a response for this exercise. Synchronize, review I1's decisions as AVAILABLE, PREFERENCE, BLOCK, AVAILABLE, approve S-END, then export the reviewed workbook as forms.xlsx.
+
+```bash
+coursegrid-studio validate --input forms.xlsx
+coursegrid-studio solve --input forms.xlsx --output experiments/output/forms-reviewed
+```
+
+Expected result: OPTIMAL, objective 3, END assigned to I1 in Monday period 2, audit passed. Repeat with a fresh workbook for the other questionnaire language; both languages produce the same administrative review values. The local Node tests simulate Google services and cannot replace authorizing and testing the deployed form in Google.
+
+### Editable templates and example regeneration
+
+`template.xlsx` supplies an English five-day, eight-period calendar and headers for direct scheduling. It omits reception, availability, and the optional subjects catalog. Populate instructors, groups, rooms, courses, and needed eligibility/constraint tables before validation. `forms-template.xlsx` additionally includes reception and availability headers for reviewed intake; fill the core catalogs first and complete the Forms workflow. Both templates initially lack instructor rows, so validation fails by design. They have no reference objective and should be copied before editing.
+
+```bash
+coursegrid-studio examples experiments/output/regenerated-examples
+```
+
+The CLI `examples` command creates 01–05 workbooks, 01-start-csv/, 07-forms-intake.xlsx, template.xlsx, and forms-template.xlsx. **They do not generate 06-paired-offer.xlsx.** The supplied 06 workbook is a separately maintained comparison input. The generator requires a new destination; preserve edited templates and the supplied examples. Installer builds copy the entire user-guide/examples directory, including 06, so bundled examples have broader coverage than generated examples.
+
+There is no distributed public 08 example in this catalog. Obsolete extracted build payloads have been removed; only the synthetic examples listed here belong to the current distribution. The [experiment README](../experiments/README.md) covers every supported synthetic benchmark and explains where new outputs belong.
 
 
 # Input reference
@@ -354,3 +461,9 @@ Synchronize responses and complete the review in the questionnaire's current Goo
 
 Use a writable, new results directory. Run Validate first and resolve missing columns, unknown IDs and pending review decisions. For INFEASIBLE results, run Diagnose and inspect diagnostic.txt. UNKNOWN means no solution was found within the search limit; increase Seconds. On Linux, launch from a terminal to inspect errors and install the package through APT so system dependencies are resolved.
 
+
+### Desktop report details
+
+Validate displays the validated course and instructor counts and any review exceptions. Diagnose displays the number of diagnostic findings and their messages. Solve displays the returned objective and best bound, audit outcome, costs, model size, and timings. Fields that are unavailable (for example an objective when no timetable was found) are omitted rather than displayed as zero. A cancellation request is reported separately from the solver status, since an audited incumbent may still be available. Subject and time costs are shown before weighting; the total objective is `subject_weight * subject_cost + time_weight * time_cost + gap_cost`. For the first example both raw costs and gap cost are zero, so objective 0 is expected. Timings vary across machines.
+
+The latest rebuilt 2.1.0 installers for Linux and Windows include these report details and Clear. Example creation is available through the CLI `examples` command; there is no Save examples desktop button. Close all old windows before reinstalling, since an already running process keeps the old interface.

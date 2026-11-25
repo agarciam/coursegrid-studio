@@ -37,6 +37,7 @@ try {
     $report = Get-Content (Join-Path $results 'installer-check.json') -Raw | ConvertFrom-Json
     if ($report.status -ne 'OPTIMAL' -or $report.objective -ne 0 -or
         $report.audit -ne 'passed' -or -not $report.html_export -or
+        -not $report.desktop_summary -or -not $report.clear_log -or
         $report.help_and_license -ne 'passed') {
         throw "The installed application failed the desktop example."
     }

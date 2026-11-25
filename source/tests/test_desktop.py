@@ -5,7 +5,7 @@ from time import monotonic, sleep
 import pytest
 
 from coursegrid_studio import __version__
-from coursegrid_studio.desktop import _license_text, _window
+from coursegrid_studio.desktop import _license_text, _report_lines, _window
 
 
 def test_license_matches_project():
@@ -55,7 +55,7 @@ def test_help_and_example_workflow(tmp_path, monkeypatch):
         text = next(w for w in widgets(guide) if isinstance(w, tk.Text))
         assert text.cget("state") == "disabled"
         content = text.get("1.0", "end")
-        for label in ("Save examples", "01-start.xlsx", "Results folder", "Validate", "Solve",
+        for label in ("01-start.xlsx", "Results folder", "Validate", "Solve",
                       "Open result", "Excel", "CSV folder"):
             assert label in content
         button(guide, "Close").invoke()
@@ -94,8 +94,11 @@ def test_help_and_example_workflow(tmp_path, monkeypatch):
         root.update()
         assert root.nametowidget("about").winfo_exists()
         button(root.nametowidget("about"), "Close").invoke()
-        button(panel, "Save examples").invoke()
+        assert not any(isinstance(w, ttk.Button) and w.cget("text") == "Save examples" for w in widgets(panel))
+        from coursegrid_studio.examples import generate_examples
+        generate_examples(tmp_path / "examples")
         entries = [w for w in panel.winfo_children() if isinstance(w, ttk.Entry)]
+        entries[0].insert(0, str(tmp_path / "examples/01-start.xlsx"))
         assert Path(entries[0].get()).name == "01-start.xlsx"
         assert Path(entries[0].get()).is_file()
         entries[1].delete(0, "end")
@@ -103,10 +106,41 @@ def test_help_and_example_workflow(tmp_path, monkeypatch):
         log = next(w for w in panel.winfo_children() if isinstance(w, tk.Text))
         button(panel, "Validate").invoke()
         wait_for(lambda: "VALIDATED" in log.get("1.0", "end"))
+        assert "Courses: 1" in log.get("1.0", "end")
+        assert "Instructors: 2" in log.get("1.0", "end")
+        button(panel, "Diagnose").invoke()
+        wait_for(lambda: "DIAGNOSED" in log.get("1.0", "end"))
+        assert "Diagnostic findings: 0" in log.get("1.0", "end")
         button(panel, "Solve").invoke()
         wait_for(lambda: "OPTIMAL" in log.get("1.0", "end"))
+        content = log.get("1.0", "end")
+        for detail in ("Objective: 0", "Best bound: 0", "Audit: passed", "Idle periods: 0",
+                       "Placement variables: 4", "Model build:", "Search:"):
+            assert detail in content
+        saved_input = entries[0].get()
+        button(panel, "Clear").invoke()
+        assert log.get("1.0", "end-1c") == ""
+        assert log.cget("state") == "disabled"
+        assert entries[0].get() == saved_input
         button(panel, "Open result").invoke()
         assert len(opened) == 1 and opened[0].endswith("/timetable.html")
         assert list((tmp_path / "results").glob("run-*/timetable.xlsx"))
     finally:
         root.destroy()
+
+
+@pytest.mark.parametrize("report", [
+    {"status": "INFEASIBLE", "objective": None, "audit": None,
+     "diagnostics": [{"message": "END has no legal placement."}]},
+    {"status": "UNKNOWN", "objective": None, "bound": 0, "first_seconds": None},
+    {"status": "CANCELLED", "cancelled": True, "objective": None},
+])
+def test_reports_without_an_incumbent(report):
+    lines = _report_lines(report)
+    assert lines[0] == report["status"]
+    assert not any(line.startswith(("Objective:", "Audit:", "First solution:")) for line in lines)
+    if "diagnostics" in report:
+        assert "Diagnostic findings: 1" in lines
+        assert "  END has no legal placement." in lines
+    if report.get("cancelled"):
+        assert "Cancellation requested" in lines

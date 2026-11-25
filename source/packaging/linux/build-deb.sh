@@ -6,7 +6,7 @@ python=${PYTHON:-python3.12}
 
 recipe=$(cd -- "$(dirname -- "$0")" && pwd)
 repo=$(cd -- "$recipe/../../.." && pwd)
-output=${1:-"$repo/source/.build-cache/new-linux"}
+output=${1:-"$repo/distribution"}
 mkdir -p -- "$output"
 output=$(cd -- "$output" && pwd)
 
