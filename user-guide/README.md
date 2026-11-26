@@ -399,21 +399,75 @@ Set `allow_duplicate_subjects` to **`1` in the `reception` sheet, on the row of 
 
 The intake scripts create a linked Google Form in English or Spanish. The administrative menu, worksheet headers and review codes use English in both cases. Download the reviewed workbook as an Excel file for CourseGrid Studio. The [input reference](#input-reference-link-2) defines the scheduler fields and status codes.
 
-### Set up the workbook and script
+### Administrative workbook and worksheet requirements
 
-1. Upload [07-forms-intake.xlsx](examples/07-forms-intake.xlsx) for the synthetic trial or [forms-template.xlsx](examples/forms-template.xlsx) for a new teaching offer. Open it in Google Sheets. If it opens as an Excel file, choose **File → Save as Google Sheets**. Work in the resulting Google spreadsheet. [Google Sheets Excel guidance](https://support.google.com/docs/answer/9331167?hl=en)
-2. Fill the six core sheets `days`, `periods`, `instructors`, `groups`, `rooms` and `courses`. Setup automatically creates missing `reception`, `availability`, and `eligibility` sheets with their required English headers, and initializes them if completely empty. Keep existing populated sheets and their headers intact. The `subjects` catalog is optional. When present, its `id` column supplies the subject dropdown choices. Otherwise, the script uses the subjects in `courses`, with the course ID as the subject for fixed staffing when that field is blank.
-3. In the administrative spreadsheet, choose **Extensions → Apps Script**. Create the two script files [`Intake.gs`](forms/Intake.gs) and [`Review.gs`](forms/Review.gs) using the contents supplied here. In **Project Settings**, enable **Show “appsscript.json” manifest file in editor** and copy in the supplied manifest. The manifest selects the V8 JavaScript runtime, the time zone and the Advanced Sheets service used for the review write. If the script uses a standard Google Cloud project, enable the Google Sheets API in that project. [Manifest documentation](https://developers.google.com/apps-script/concepts/manifests) · [Advanced services](https://developers.google.com/apps-script/guides/services/advanced)
-4. Choose the questionnaire language. Run `setupIntake` for English or `setupIntakeSpanish` for Spanish in the Apps Script editor. The **CourseGrid Studio** menu also offers **Set up English form** and **Set up Spanish form** after the workbook is reopened. Authorize the requested Forms and Sheets access for the account that manages the workbook. The execution log and **Show form links** provide the edit and response links.
-5. Open the edit link, choose the intended respondent access and publish the form to make its respondent link usable. Submit a trial response. Choose **CourseGrid Studio → Sync responses**, or run `syncResponses` from the Apps Script editor. The linked response tab keeps the original answers. [Google Forms response destinations](https://support.google.com/docs/answer/2917686?hl=en)
+The administrative spreadsheet is the **native Google Sheets document containing the teaching-offer tables**, with Apps Script opened from that same document. It is not the Google Form, a standalone script project, or only the raw form-response tab.
+
+| Purpose | Workbook to import | Preparation |
+| --- | --- | --- |
+| Synthetic trial | [user-guide/examples/07-forms-intake.xlsx](examples/07-forms-intake.xlsx) | Keep its populated catalogs, fixed rules, and manual eligibility rows. |
+| New teaching offer | [user-guide/examples/forms-template.xlsx](examples/forms-template.xlsx) | Fill the instructor, group, room, and course catalogs before setup. |
+
+Both files contain the six core sheets and three review sheets. The trial also has fixed; the template also has blocks, fixed, preferences, and settings. Neither supplies subjects, so choices come from courses. Keep administrative sheet names and headers **in English**, even for a Spanish questionnaire: Apps Script uses exact names. Spanish input aliases supported by the optimizer are a separate feature.
+
+For the complete capture-to-scheduling workflow, retain these worksheet groups:
+
+| Worksheets | Requirement |
+| --- | --- |
+| days, periods, instructors, groups, rooms, courses | Six core scheduling sheets; populate before using the full workflow. Required/optional input columns are listed in Core tables above. |
+| reception, availability, eligibility | Managed review sheets; setup creates missing sheets or initializes entirely empty ones. Existing populated sheets must have exactly the headers below, in any order, without extra columns. |
+| subjects | Optional subject catalog. If present, it needs nonempty, distinct id values; name/semester are optional. Otherwise subjects come from courses.subject, falling back to the course id. |
+| blocks, fixed, preferences, settings | Optional scheduling rules/weights. Their column definitions are in Staffing, hard blocks and preferences above. These sheets are not created by form setup. Retain them when importing/exporting an offer that uses them. |
+| Linked raw form-response tab | Created by Google Forms when linked. Do not create or rename this tab as reception; synchronization derives reviewed tables from the linked form's responses. |
+
+Questionnaire setup itself reads instructors (id; optional name/active), days (day; optional order), periods (period/start/end), and either subjects (id; optional name) or courses (id; optional subject). It does not validate the full groups/rooms/course scheduling schema, so a successful form setup is not proof that the offer is ready to solve. The six-core-sheet requirement above applies to the final CourseGrid input.
+
+The review sheets require these complete header sets for Apps Script, even though some columns are optional for a direct optimizer import:
+
+| Worksheet | Exact header set |
+| --- | --- |
+| reception | instructor, status, response_id, date, detail, allow_duplicate_subjects, errors |
+| availability | instructor, day, period, decision, response_id, answer |
+| eligibility | instructor, subject, rank, status, experience, response_id |
+
+### Set up the questionnaire
+
+| Step | Where | Action |
+| --- | --- | --- |
+| 1. Import | New blank Google Sheets document → File → Import → Upload | Select the workbook above. Choose Replace spreadsheet **only in this blank document** and import all tabs. If opening an Excel file directly from Drive, use File → Save as Google Sheets instead. |
+| 2. Check data | Administrative spreadsheet | Check the sheet names and headers above. Populate the six core tables for a new offer. Keep IDs consistent and period times in HH:MM format. |
+| 3. Add scripts | Same spreadsheet → Extensions → Apps Script → Editor | Create script files named Intake and Review, then paste the contents of [Intake.gs](forms/Intake.gs) and [Review.gs](forms/Review.gs). The editor supplies the .gs extension. Replace existing contents rather than creating duplicate functions. |
+| 4. Configure | Apps Script editor | Apply the settings in the next table and save the project. No configuration-file upload or manual manifest editing is needed. |
+| 5. Create form | Apps Script function selector | Select setupIntakeSpanish, click Run, and authorize the requested Forms/Sheets access. For English, select setupIntake. Do not use onOpen as the setup function. |
+| 6. Publish | Form edit link in the execution log | Check respondent access, publish the form, and open its respondent link. Reopen the administrative spreadsheet to see CourseGrid Studio → Show form links. |
+| 7. Test and review | Respondent form, then administrative spreadsheet | Submit a trial response. Choose CourseGrid Studio → Sync responses, then review reception, availability, and eligibility. Example 07 below supplies the trial values. |
+| 8. Export | Google Sheets → File → Download → Microsoft Excel (.xlsx) | After completing review, download the workbook and use Validate, then Solve in CourseGrid Studio. |
+
+Configure the project **directly in the Apps Script editor**:
+
+| Setting | Where | Required value/action |
+| --- | --- | --- |
+| JavaScript runtime | Project Settings → Enable Chrome V8 runtime | Enable V8 if the checkbox is shown; new projects normally use it already. |
+| Script time zone | Project Settings → Time zone | Select America/Tijuana (Tijuana). |
+| Advanced Sheets service | Editor → Services → + (Add a service) | Select Google Sheets API / Sheets API, version v4, identifier Sheets, and click Add. If already listed, retain it rather than adding another entry. |
+| Cloud API, default project | No additional Cloud configuration | Adding the Sheets service enables its API automatically for the default Apps Script Cloud project. |
+| Cloud API, standard project only | Linked Google Cloud project → APIs & Services → Library | Enable Google Sheets API manually if you have chosen a standard Cloud project. Switching Cloud projects is not required for normal setup. |
+
+The scripts must be bound to the administrative spreadsheet, not a standalone project or only a response tab. Use a fresh workbook if a form is already configured in another language or with another calendar; repeating setup in the same language reuses the linked form. Google maintains the raw response tab automatically; it is separate from reception.
+
+References: [Excel import/conversion](https://support.google.com/docs/answer/9331167?hl=en), [V8 settings](https://developers.google.com/apps-script/guides/v8-runtime), [time zone settings](https://developers.google.com/apps-script/guides/projects#set_the_time_zone_for_a_project), and [advanced service setup](https://developers.google.com/apps-script/guides/services/advanced).
 
 ### Automatic review-sheet creation
 
-Both English and Spanish setup use the same administrative sheets. Setup and subsequent synchronization create missing reception, availability, and eligibility sheets, or initialize their headers when completely empty. Repeating setup reuses those sheets and the linked form. Existing review rows and manual eligibility entries are preserved during setup; normal synchronization still follows the response-revision rules below.
+| Existing state | Setup/synchronization behavior |
+| --- | --- |
+| reception, availability, or eligibility missing | Creates the missing sheet and its required headers. |
+| Review sheet completely empty | Initializes its required headers. |
+| Review sheet populated with valid headers | Setup preserves its rows; synchronization applies the response-revision rules below. |
+| Populated sheet with invalid/extra headers | Stops for correction instead of overwriting data. |
+| Core teaching-offer sheet missing or incomplete | Requires correction; setup does not generate teaching-offer data. |
 
-If a populated review sheet has invalid headers or extra columns, the script stops for correction rather than overwriting it. Core input sheets must already contain the teaching offer; they are not generated automatically. Creating a missing review sheet restores its structure, not deleted responses, manual rows, or review decisions. Recover deleted data from a backup when necessary.
-
-If setup reports `Missing worksheet reception` with an earlier script copy, replace the contents of Review.gs in the spreadsheet's Apps Script project with the repository file, save, and rerun setupIntake for English or setupIntakeSpanish for Spanish. Replace the existing script instead of adding a second copy. Continue with synchronization and administrative review before exporting the workbook.
+Creating a sheet restores its structure, not deleted manual entries or review decisions. If Missing worksheet reception persists, verify the bound workbook, replace Review.gs with the repository copy, save, and rerun setup in the chosen language. The supplied templates already contain this sheet.
 
 ### Questions generated by the script
 
@@ -461,7 +515,6 @@ Synchronize responses and complete the review in the questionnaire's current Goo
 
 - [`Intake.gs`](forms/Intake.gs) provides the two questionnaire languages, builds the form and links it to the workbook.
 - [`Review.gs`](forms/Review.gs) selects current responses, generates revision identifiers, retains eligible review decisions and writes the staged data.
-- [`appsscript.json`](forms/appsscript.json) declares the runtime and Google Sheets service.
 - `tests/intake.test.cjs` uses simulated Google services to verify form creation, re-running setup, synchronization, edits and deletions. Run `node --test user-guide/forms/tests/intake.test.cjs` at the repository root with Node.js. Google Apps Script runs the deployed form independently of this local test dependency.
 
 With the input structure and capture workflow established, the examples below show how individual parameter choices change the resulting timetable.
