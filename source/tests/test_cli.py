@@ -65,3 +65,12 @@ def test_help_is_english(prefix, capsys):
     assert not any(flag in help_text for flag in SPANISH_FLAGS)
     if prefix and prefix[0] != 'examples':
         assert '--input' in help_text
+
+
+def test_examples_generate_one_shared_template(tmp_path):
+    destination = tmp_path / 'examples'
+    assert main(['examples', str(destination)]) == 0
+    assert {path.name for path in destination.iterdir()} == {
+        '01-start.xlsx', '01-start-csv', '02-resources.xlsx',
+        '03-gap-off.xlsx', '04-gap-on.xlsx', '05-infeasible.xlsx', 'template.xlsx',
+    }

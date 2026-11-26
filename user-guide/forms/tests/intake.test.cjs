@@ -169,6 +169,7 @@ for (const setup of ['setupIntake', 'setupIntakeSpanish']) {
     const expected = Object.fromEntries(['reception', 'availability', 'eligibility']
       .map(name => [name, [...sheets[name][0]]]));
     for (const name of Object.keys(expected)) delete sheets[name];
+    delete sheets.subjects; // The shared template obtains subjects from courses.
     globals[setup]();
     assert.deepEqual(createdSheets, Object.keys(expected));
     for (const [name, header] of Object.entries(expected)) assert.deepEqual(sheets[name], [header]);

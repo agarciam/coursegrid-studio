@@ -189,3 +189,42 @@ def test_decimal_instructor_reference_respects_active_roster(tmp_path, active):
     else:
         with pytest.raises(InputError, match="unknown or inactive instructor '723'"):
             run(path, mode="validate")
+
+
+@pytest.mark.parametrize('grouped', [True, False])
+def test_shared_template_supports_direct_and_reviewed_input(tmp_path, grouped):
+    """The documented minimal trial works before and after Forms review."""
+    source = Path(__file__).resolve().parents[2] / 'user-guide/examples/template.xlsx'
+    tables = read_tables(source)[0]
+    from coursegrid_studio.examples import template
+    from coursegrid_studio.tables import CORE
+
+    assert tables == read_tables(workbook(tmp_path, 'generated-template', template()))[0]
+    assert set(tables) == set(CORE)
+    assert len(tables['days']) == 5 and len(tables['periods']) == 8
+    assert all(not tables[name] for name in CORE if name not in ('days', 'periods'))
+    with pytest.raises(InputError):
+        prepare(tables)
+    tables['days'] = [dict(day='Mon', order=1)]
+    tables['periods'] = [dict(period=i, start=f'{i + 7:02d}:00', end=f'{i + 8:02d}:00')
+                         for i in (1, 2)]
+    tables['instructors'] = [dict(id='I1')]
+    tables['groups'] = [dict(id='G1', size=16)]
+    tables['rooms'] = [dict(id='R1', capacity=24, type='classroom')]
+    tables['courses'] = [dict(id='INTRO', group='G1', sessions=1, duration=1,
+                              subject='S1', instructor='I1')]
+    options = Options(grouped=grouped)
+    direct = run(workbook(tmp_path, 'direct', tables), tmp_path / 'direct-result', options=options)
+    assert (direct['status'], direct['objective'], direct['audit']) == ('OPTIMAL', 5, 'passed')
+    tables['reception'] = [dict(instructor='I1', status='OK', response_id='REV1')]
+    tables['availability'] = [dict(instructor='I1', day='Mon', period=i,
+                                   decision='AVAILABLE', response_id='REV1', answer='Available')
+                              for i in (1, 2)]
+    tables['eligibility'] = [dict(instructor='I1', subject='S1', rank=1,
+                                 status='APPROVED', response_id='REV1')]
+    reviewed = run(workbook(tmp_path, 'reviewed', tables), tmp_path / 'reviewed-result', options=options)
+    assert (reviewed['status'], reviewed['objective'], reviewed['audit']) == ('OPTIMAL', 0, 'passed')
+    tables['courses'][0]['instructor'] = ''
+    open_staffing = run(workbook(tmp_path, 'open', tables), tmp_path / 'open-result', options=options)
+    assert (open_staffing['status'], open_staffing['objective'], open_staffing['audit']) == (
+        'OPTIMAL', 0, 'passed')

@@ -403,12 +403,9 @@ The intake scripts create a linked Google Form in English or Spanish. The admini
 
 The administrative spreadsheet is the **native Google Sheets document containing the teaching-offer tables**, with Apps Script opened from that same document. It is not the Google Form, a standalone script project, or only the raw form-response tab.
 
-| Purpose | Workbook to import | Preparation |
-| --- | --- | --- |
-| Synthetic trial | [user-guide/examples/07-forms-intake.xlsx](examples/07-forms-intake.xlsx) | Keep its populated catalogs, fixed rules, and manual eligibility rows. |
-| New teaching offer | [user-guide/examples/forms-template.xlsx](examples/forms-template.xlsx) | Fill the instructor, group, room, and course catalogs before setup. |
+Use [template.xlsx](examples/template.xlsx) for both direct scheduling input and Forms intake. It contains only the six core sheets, with a five-day, eight-period calendar and empty instructor, group, room, and course catalogs. Populate these catalogs before validation or form setup. The trial below uses this same file.
 
-Both files contain the six core sheets and three review sheets. The trial also has fixed; the template also has blocks, fixed, preferences, and settings. Neither supplies subjects, so choices come from courses. Keep administrative sheet names and headers **in English**, even for a Spanish questionnaire: Apps Script uses exact names. Spanish input aliases supported by the optimizer are a separate feature.
+Keep administrative sheet names and headers **in English**, even for a Spanish questionnaire: Apps Script uses exact names. Spanish input aliases supported by the optimizer are a separate feature.
 
 For the complete capture-to-scheduling workflow, retain these worksheet groups:
 
@@ -434,13 +431,13 @@ The review sheets require these complete header sets for Apps Script, even thoug
 
 | Step | Where | Action |
 | --- | --- | --- |
-| 1. Import | New blank Google Sheets document → File → Import → Upload | Select the workbook above. Choose Replace spreadsheet **only in this blank document** and import all tabs. If opening an Excel file directly from Drive, use File → Save as Google Sheets instead. |
+| 1. Import | New blank Google Sheets document → File → Import → Upload | Select template.xlsx. Choose Replace spreadsheet **only in this blank document** and import all tabs. If opening an Excel file directly from Drive, use File → Save as Google Sheets instead. |
 | 2. Check data | Administrative spreadsheet | Check the sheet names and headers above. Populate the six core tables for a new offer. Keep IDs consistent and period times in HH:MM format. |
 | 3. Add scripts | Same spreadsheet → Extensions → Apps Script → Editor | Create script files named Intake and Review, then paste the contents of [Intake.gs](forms/Intake.gs) and [Review.gs](forms/Review.gs). The editor supplies the .gs extension. Replace existing contents rather than creating duplicate functions. |
 | 4. Configure | Apps Script editor | Apply the settings in the next table and save the project. No configuration-file upload or manual manifest editing is needed. |
 | 5. Create form | Apps Script function selector | Select setupIntakeSpanish, click Run, and authorize the requested Forms/Sheets access. For English, select setupIntake. Do not use onOpen as the setup function. |
 | 6. Publish | Form edit link in the execution log | Check respondent access, publish the form, and open its respondent link. Reopen the administrative spreadsheet to see CourseGrid Studio → Show form links. |
-| 7. Test and review | Respondent form, then administrative spreadsheet | Submit a trial response. Choose CourseGrid Studio → Sync responses, then review reception, availability, and eligibility. Example 07 below supplies the trial values. |
+| 7. Test and review | Respondent form, then administrative spreadsheet | Submit a trial response. Choose CourseGrid Studio → Sync responses, then review reception, availability, and eligibility. The questionnaire trial below supplies the values. |
 | 8. Export | Google Sheets → File → Download → Microsoft Excel (.xlsx) | After completing review, download the workbook and use Validate, then Solve in CourseGrid Studio. |
 
 Configure the project **directly in the Apps Script editor**:
@@ -467,7 +464,7 @@ References: [Excel import/conversion](https://support.google.com/docs/answer/933
 | Populated sheet with invalid/extra headers | Stops for correction instead of overwriting data. |
 | Core teaching-offer sheet missing or incomplete | Requires correction; setup does not generate teaching-offer data. |
 
-Creating a sheet restores its structure, not deleted manual entries or review decisions. If Missing worksheet reception persists, verify the bound workbook, replace Review.gs with the repository copy, save, and rerun setup in the chosen language. The supplied templates already contain this sheet.
+Creating a sheet restores its structure, not deleted manual entries or review decisions. If Missing worksheet reception persists, verify the bound workbook, replace Review.gs with the repository copy, save, and rerun setup in the chosen language. The minimal template intentionally omits the review sheets; current scripts create them.
 
 ### Questions generated by the script
 
@@ -523,7 +520,7 @@ With the input structure and capture workflow established, the examples below sh
 
 ## Complete example and template catalog
 
-The preceding sections define the input fields, objective, and questionnaire review process. This catalog applies them progressively: staffing, resources, the gap tradeoff, infeasibility, encoding comparison, and Forms intake. All distributed data is synthetic.
+The preceding sections define the input fields, objective, and questionnaire review process. This catalog applies them progressively: staffing, resources, the gap tradeoff, infeasibility, encoding comparison, and a questionnaire trial using the shared template. All distributed data is synthetic.
 
 - Workbooks and templates are in [examples/](examples/).
 - Commands assume the repository root and an available `coursegrid-studio` command; choose a fresh output directory each time.
@@ -539,9 +536,7 @@ The preceding sections define the input fields, objective, and questionnaire rev
 | [04-gap-on.xlsx](examples/04-gap-on.xlsx) | Trade time avoidance against gap charges | Yes |
 | [05-infeasible.xlsx](examples/05-infeasible.xlsx) | Diagnose a deliberately contradictory fixed rule | Yes |
 | [06-paired-offer.xlsx](examples/06-paired-offer.xlsx) | Compare grouped and labelled encodings | No |
-| [07-forms-intake.xlsx](examples/07-forms-intake.xlsx) | Practice bilingual capture and administrative review | No |
-| [template.xlsx](examples/template.xlsx) | Prepare a direct scheduling input | No |
-| [forms-template.xlsx](examples/forms-template.xlsx) | Prepare a reviewed-intake input | No |
+| [template.xlsx](examples/template.xlsx) | Prepare direct input or practice bilingual Forms capture | No |
 
 ### 01: staffing and time preferences, Excel and CSV
 
@@ -632,18 +627,26 @@ coursegrid-studio solve --input user-guide/examples/06-paired-offer.xlsx --outpu
 coursegrid-studio solve --input user-guide/examples/06-paired-offer.xlsx --output experiments/output/paired-example-labelled --encoding labelled --seconds 2 --workers 1 --seed 42
 ```
 
-### 07: Forms intake, including English and Spanish
+### Questionnaire trial with the shared template
 
-Use the questionnaire setup and review process described above, with these trial-specific values:
+Copy [template.xlsx](examples/template.xlsx). Keep all column headers, clear the prefilled calendar rows, and enter the following synthetic data; leave unlisted optional cells blank.
 
-- **Initial workbook:** 07-forms-intake.xlsx is based on the gap-on input, with empty reception/availability sheets and manual eligibility rows for the fixed START and OTHER courses. Before capture it intentionally fails validation because I1 needs a current response.
-- **Language:** execute `setupIntake` for English or `setupIntakeSpanish` for Spanish. Use a fresh workbook for each language trial.
-- **Submission:** respond as I1, request S-END at rank 1, and choose Available, Prefer to avoid, Unavailable, Available for Monday periods 1–4. Use the corresponding Spanish labels in the Spanish form.
-- **Exception:** leave I2 without a response; the workbook already authorizes its fixed course through the no-response exception.
-- **Review:** synchronize, set I1's decisions to AVAILABLE, PREFERENCE, BLOCK, AVAILABLE, and approve the S-END eligibility pair. Preserve the current response IDs.
+| Worksheet | Trial data |
+| --- | --- |
+| days | One row: day=Mon, order=1. |
+| periods | Two rows: period=1, start=08:00, end=09:00; period=2, start=09:00, end=10:00. |
+| instructors | One row: id=I1. |
+| groups | One row: id=G1, size=16. |
+| rooms | One row: id=R1, capacity=24, type=classroom. |
+| courses | One row: id=INTRO, group=G1, sessions=1, duration=1, subject=S1, instructor=I1. |
+
+- **Without Forms:** this populated six-sheet workbook validates and solves directly. Fixed instructor I1 requires no eligibility sheet; without a recorded rank, its staffing cost and objective are 5, as defined in the rank reference. For open staffing, leave courses.instructor blank and add an eligibility sheet using the input-reference columns and eligible instructor–subject pairs.
+- **With Forms:** import a fresh copy of the populated workbook and follow the setup instructions above. Run setupIntake for English or setupIntakeSpanish for Spanish; setup creates reception, availability, and eligibility. Use a fresh workbook for each language trial.
+- **Submission:** respond as I1, request S1 at rank 1, and choose Available for both periods (Disponible in Spanish).
+- **Review:** synchronize, set both availability decisions to AVAILABLE, and approve the I1/S1 eligibility row. Keep the generated response IDs. Once review sheets exist, complete intake review before validating; an empty or pending review is not direct-input mode.
 - **Export:** download the reviewed spreadsheet as forms.xlsx and validate before solving.
-- **Expected result:** OPTIMAL, objective 3, END assigned to I1 in Monday period 2, audit passed. Both questionnaire languages produce the same administrative review values.
-- **Test scope:** local Node tests simulate Google services; they do not replace authorizing and exercising the live form.
+- **Expected result after review:** OPTIMAL, objective 0, one INTRO meeting taught by I1 in R1, audit passed. The rank-1 response removes the direct-input fallback staffing cost of 5. Either period is optimal. Both questionnaire languages produce the same administrative review values.
+- **Test scope:** local Node tests simulate Google services; live authorization, publishing, and response collection still require Google Sheets and Forms.
 
 ```bash
 coursegrid-studio validate --input forms.xlsx
@@ -652,10 +655,9 @@ coursegrid-studio solve --input forms.xlsx --output experiments/output/forms-rev
 
 ### Editable templates and example regeneration
 
-- **template.xlsx:** direct-input starter with a five-day, eight-period calendar; reception, availability, and the optional subjects catalog are omitted. Populate the core catalogs and needed staffing/time-rule tables.
-- **forms-template.xlsx:** also includes reception and availability headers. Populate the core catalogs, then complete capture and review before solving.
-- **Initial state:** both templates lack instructor rows and fail validation by design. Neither has a reference objective; copy a template before editing it.
-- **Generated set:** the CLI creates workbooks 01–05, 01-start-csv/, 07-forms-intake.xlsx, template.xlsx, and forms-template.xlsx. **It does not generate 06-paired-offer.xlsx**; preserve that supplied workbook separately.
+- **One template:** template.xlsx contains only days, periods, instructors, groups, rooms, and courses. Blank catalogs must be populated; the unfilled template is not a valid scheduling instance and has no reference objective. Copy it before editing.
+- **Optional tables:** add only the tables needed by your offer, with the headers defined in the input reference. Forms setup creates the three review sheets automatically; no separate intake workbook is needed.
+- **Generated set:** the CLI creates workbooks 01–05, 01-start-csv/, and template.xlsx. **It does not generate 06-paired-offer.xlsx**; preserve that supplied workbook separately.
 - **Packaging:** installers copy the whole user-guide/examples directory, including 06. Generated examples and bundled examples therefore have different coverage.
 - **Scope:** only the listed synthetic inputs belong to this distribution; there is no public 08 example. See the [experiment README](../experiments/README.md) for benchmark commands and outputs.
 

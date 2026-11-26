@@ -1,6 +1,6 @@
 """Create synthetic timetables and editable input templates."""
 from .outputs import new_directory, write_inputs
-from .tables import SCHEMA
+from .tables import CORE
 
 WEEK = ("Mon", "Tue", "Wed", "Thu", "Fri")
 
@@ -99,24 +99,9 @@ def teaching_cases():
     }
 
 
-def forms_intake():
-    """A workbook ready to receive the synthetic instructor submission."""
-    inputs = _reviewed(5)
-    inputs["reception"] = []
-    inputs["availability"] = []
-    inputs["eligibility"] = [
-        dict(instructor="I1", subject="S-START", rank=1, status="APPROVED", response_id="MANUAL"),
-        dict(instructor="I2", subject="S-OTHER", rank=1, status="APPROVED", response_id="MANUAL"),
-    ]
-    return inputs
-
-
-def template(*, reviewed=False):
-    """Pre-fill a calendar, with input columns for direct or reviewed capture."""
-    omitted = {"subjects"}
-    if not reviewed:
-        omitted.update(("reception", "availability"))
-    tables = {name: [] for name in SCHEMA if name not in omitted}
+def template():
+    """Six core sheets for direct input or automatic Forms review-sheet setup."""
+    tables = {name: [] for name in CORE}
     tables.update(calendar())
     return tables
 
@@ -126,6 +111,4 @@ def generate_examples(destination):
         for name, tables in teaching_cases().items():
             write_inputs(stage / f"{name}.xlsx", tables)
         write_inputs(stage / "01-start-csv", _start())
-        write_inputs(stage / "07-forms-intake.xlsx", forms_intake())
         write_inputs(stage / "template.xlsx", template())
-        write_inputs(stage / "forms-template.xlsx", template(reviewed=True))

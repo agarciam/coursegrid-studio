@@ -86,6 +86,7 @@ The [user guide catalog](../user-guide/README.md#complete-example-and-template-c
 | Five teaching cases | Assert statuses, costs, idle counts, audit, and output presence for examples 01–05. |
 | Two interchangeable INTRO sessions | Compare grouped and labelled models on a modified 01 input: both OPTIMAL, objective 2; grouped has half as many placement variables. Both audits pass and session labels 1 and 2 are exported. Deliberately corrupting the reported objective is rejected by the audit. |
 | Spanish CSV | Spanish table/column names and decimal instructor reference 001.0 resolve to roster ID 001; a period-1 block forces period 2, with time cost 4. Reusing the destination fails. |
+| Shared minimal template | CLI generates one six-core-sheet template. The documented trial solves with fixed staffing before Forms capture (objective 5) and after rank-1 review (objective 0), including open staffing and both encodings. Both audits pass; blank catalogs are rejected. |
 | Reviewed-input revisions | An obsolete availability response ID fails validation; removing the fixed-staffing no-response exception fails; an explicitly reviewed duplicate-subject exception is accepted and recorded. |
 | Fixed meeting over a clock break | Modify the resource example so a duration-two fixed lab crosses the clock break; expect INFEASIBLE and a diagnostic mentioning clock breaks. |
 | Pre-cancelled model build | A cancellation event set before solving produces CANCELLED, a summary, and no timetable. This tests reporting rather than performance. |
