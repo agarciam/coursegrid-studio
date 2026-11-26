@@ -1,6 +1,5 @@
 """Create synthetic timetables and editable input templates."""
 from .outputs import new_directory, write_inputs
-from .tables import CORE
 
 WEEK = ("Mon", "Tue", "Wed", "Thu", "Fri")
 
@@ -100,10 +99,14 @@ def teaching_cases():
 
 
 def template():
-    """Six core sheets for direct input or automatic Forms review-sheet setup."""
-    tables = {name: [] for name in CORE}
-    tables.update(calendar())
-    return tables
+    """A minimal solvable case, also ready for Forms review-sheet setup."""
+    return dict(
+        **calendar(("Mon",), (8, 9)),
+        instructors=[dict(id="I1")],
+        groups=[dict(id="G1", size=16)],
+        rooms=[dict(id="R1", capacity=24, type="classroom")],
+        courses=[course("INTRO", "G1", instructor="I1", subject="S1")],
+    )
 
 
 def generate_examples(destination):

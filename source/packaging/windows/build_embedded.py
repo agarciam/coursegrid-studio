@@ -61,7 +61,8 @@ def build(args):
         shutil.copyfile(HERE.parent / "launcher.py", payload / "launcher.py")
         shutil.copyfile(HERE / "embedded-readme.txt", payload / "README.txt")
         shutil.copyfile(REPO / "LICENSE", payload / "LICENSE.txt")
-        shutil.copytree(REPO / "user-guide" / "examples", payload / "examples")
+        shutil.copytree(REPO / "user-guide" / "examples", payload / "examples",
+                        ignore=shutil.ignore_patterns(".~lock.*", "~$*"))
         setup = staging / output.name
         subprocess.run([
             args.makensis, "-V3", f"-DAPP_VERSION={version}", f"-DPAYLOAD_DIR={payload}", f"-DSETUP_PATH={setup}",

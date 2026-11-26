@@ -192,7 +192,7 @@ coursegrid-studio examples DIRECTORY
 | `solve` | Optimize a timetable and export any audited solution. |
 | `validate` | Check input structure, references, and review decisions without optimization; successful validation does not prove feasibility. |
 | `diagnose` | Check necessary scheduling and capacity conditions without optimization; no findings does not prove feasibility. |
-| `examples DIRECTORY` | Generate synthetic workbooks, CSV tables, and editable templates in a new directory. |
+| `examples DIRECTORY` | Generate synthetic workbooks, CSV tables, and the shared template in a new directory. |
 
 The `examples` destination is positional: it does not accept `--input` or `--output`. Compact Solve syntax is described below. Running `coursegrid-studio` without any arguments is a usage error, not a solve operation.
 
@@ -228,7 +228,7 @@ Generate examples without supplying an input workbook:
 coursegrid-studio examples generated-examples
 ```
 
-The destination must not already exist. It contains examples 01–05, the first example as CSV tables, the Forms intake starter, and two editable templates. The Forms starter needs responses and review; the templates need data before solving. The supplied paired workbook 06 is not generated. See the [example and template catalog](#complete-example-and-template-catalog) for contents and expected outcomes.
+The destination must not already exist. It contains examples 01–05, the first example as CSV tables, and one template.xlsx populated with a minimal synthetic case. The template validates and solves without edits; Forms setup adds its review sheets automatically. The supplied paired workbook 06 is not generated. See the [example and template catalog](#complete-example-and-template-catalog) for contents and expected outcomes.
 
 Validate, diagnose, optimize, or stop at the first feasible timetable:
 
@@ -308,7 +308,7 @@ Each course is one offering for one group. A subject can appear in several offer
 | `consecutive` | Default 0. A value of 1 requires all meetings of the course on any occupied day to form one block in one room. A clock break splits a block. |
 | `min_block` | Default 0. A positive value activates the one-block, one-room rule and requires that many periods on each occupied day. Empty days are allowed. |
 
-Instructor and group loads count occupied periods, not the number of meetings. Thus two duration-two sessions contribute four weekly periods. Instructor min_weekly/max_weekly bound the weekly total; max_daily bounds a single day's occupied periods. A group may attend at most one meeting at a time, as may an instructor or a room. Room capacity must be at least the group's size.
+Instructor and group loads count occupied periods. Thus two duration-two sessions contribute four weekly periods. Instructor min_weekly/max_weekly bound the weekly total; max_daily bounds a single day's occupied periods. A group may attend at most one meeting at a time, as may an instructor or a room. Room capacity must be at least the group's size.
 
 A duration-two meeting needs adjacent clock times: a period ending at 10:00 cannot continue into a period starting at 11:00. The consecutive/min_block rules likewise require an unbroken, same-room daily block. Distinct_days restricts the number of sessions per day, whereas max_daily limits their combined duration. An inactive instructor is excluded, and a course cannot be fixed to an inactive instructor.
 
@@ -372,7 +372,7 @@ Here subject_cost sums rank penalties once per assigned course, time_cost sums e
 - Explicit blocks and reviewed BLOCK decisions combine. Matching explicit preference rows and reviewed avoidance charges add, rather than replace each other.
 - Fixed placement/staffing rules remain subject to availability, eligibility exceptions, loads, room requirements, and clock continuity. A preference never authorizes a blocked placement.
 - Keep headers on optional empty sheets. Do not add an empty subjects catalog unless you will populate it: once supplied, it must contain the subjects used in courses and eligibility.
-- Empty reception/availability sheets are different: their presence enables reviewed intake, so missing responses and unresolved decisions can prevent validation. Use a direct-input template when questionnaire review is not intended.
+- Empty reception/availability sheets are different: their presence enables reviewed intake, so missing responses and unresolved decisions can prevent validation. Use the shared template without adding review sheets when questionnaire review is not intended.
 
 ### Optional reviewed intake
 
@@ -385,7 +385,7 @@ For direct scheduling, enter approvals in `eligibility` and rules in `blocks` an
 
 #### Where to specify allow_duplicate_subjects
 
-Set `allow_duplicate_subjects` to **`1` in the `reception` sheet, on the row of the instructor whose current response is being reviewed**. In the supplied templates this is column F; identify it by its header because column order is flexible. For CSV input, use the same column in `reception.csv`. This is a workbook review field, not a CLI option or a setting in `settings` or `instructors`.
+Set `allow_duplicate_subjects` to **`1` in the `reception` sheet, on the row of the instructor whose current response is being reviewed**. In the reception sheet created by Forms setup this is column F; identify it by its header because column order is flexible. For CSV input, use the same column in `reception.csv`. This is a workbook review field, not a CLI option or a setting in `settings` or `instructors`.
 
 - Synchronize responses first, then review the duplicate subject request and the retained highest-ranked choice.
 - Keep `status=ERROR` and the actual current `response_id` on that reception row. Set `allow_duplicate_subjects=1` only after accepting this specific duplicate-subject error; blank or `0` does not authorize it.
@@ -403,7 +403,7 @@ The intake scripts create a linked Google Form in English or Spanish. The admini
 
 The administrative spreadsheet is the **native Google Sheets document containing the teaching-offer tables**, with Apps Script opened from that same document. It is not the Google Form, a standalone script project, or only the raw form-response tab.
 
-Use [template.xlsx](examples/template.xlsx) for both direct scheduling input and Forms intake. It contains only the six core sheets, with a five-day, eight-period calendar and empty instructor, group, room, and course catalogs. Populate these catalogs before validation or form setup. The trial below uses this same file.
+Use [template.xlsx](examples/template.xlsx) for both direct scheduling input and Forms intake. It is ready to validate, solve, or import into Google Sheets. The questionnaire trial below describes its synthetic data; replace those rows with your own before setting up a real offer.
 
 Keep administrative sheet names and headers **in English**, even for a Spanish questionnaire: Apps Script uses exact names. Spanish input aliases supported by the optimizer are a separate feature.
 
@@ -432,7 +432,7 @@ The review sheets require these complete header sets for Apps Script, even thoug
 | Step | Where | Action |
 | --- | --- | --- |
 | 1. Import | New blank Google Sheets document → File → Import → Upload | Select template.xlsx. Choose Replace spreadsheet **only in this blank document** and import all tabs. If opening an Excel file directly from Drive, use File → Save as Google Sheets instead. |
-| 2. Check data | Administrative spreadsheet | Check the sheet names and headers above. Populate the six core tables for a new offer. Keep IDs consistent and period times in HH:MM format. |
+| 2. Check data | Administrative spreadsheet | Check the sheet names and headers above. For a new offer, replace the synthetic rows in the six core tables with your data. Keep IDs consistent and period times in HH:MM format. |
 | 3. Add scripts | Same spreadsheet → Extensions → Apps Script → Editor | Create script files named Intake and Review, then paste the contents of [Intake.gs](forms/Intake.gs) and [Review.gs](forms/Review.gs). The editor supplies the .gs extension. Replace existing contents rather than creating duplicate functions. |
 | 4. Configure | Apps Script editor | Apply the settings in the next table and save the project. No configuration-file upload or manual manifest editing is needed. |
 | 5. Create form | Apps Script function selector | Select setupIntakeSpanish, click Run, and authorize the requested Forms/Sheets access. For English, select setupIntake. Do not use onOpen as the setup function. |
@@ -522,7 +522,7 @@ With the input structure and capture workflow established, the examples below sh
 
 The preceding sections define the input fields, objective, and questionnaire review process. This catalog applies them progressively: staffing, resources, the gap tradeoff, infeasibility, encoding comparison, and a questionnaire trial using the shared template. All distributed data is synthetic.
 
-- Workbooks and templates are in [examples/](examples/).
+- Workbooks and the shared template are in [examples/](examples/).
 - Commands assume the repository root and an available `coursegrid-studio` command; choose a fresh output directory each time.
 - Desktop users open the same input with **Excel** or **CSV folder**, then use **Validate** and **Solve**.
 - Inspect `summary.json` for costs and audit, and timetable.xlsx or timetable.html for the actual placement. A missing timetable is expected for an infeasible input.
@@ -629,9 +629,9 @@ coursegrid-studio solve --input user-guide/examples/06-paired-offer.xlsx --outpu
 
 ### Questionnaire trial with the shared template
 
-Copy [template.xlsx](examples/template.xlsx). Keep all column headers, clear the prefilled calendar rows, and enter the following synthetic data; leave unlisted optional cells blank.
+Copy [template.xlsx](examples/template.xlsx). It already contains the following synthetic case; no data entry is needed for the trial. Unlisted optional cells are blank.
 
-| Worksheet | Trial data |
+| Worksheet | Included trial data |
 | --- | --- |
 | days | One row: day=Mon, order=1. |
 | periods | Two rows: period=1, start=08:00, end=09:00; period=2, start=09:00, end=10:00. |
@@ -649,14 +649,14 @@ Copy [template.xlsx](examples/template.xlsx). Keep all column headers, clear the
 - **Test scope:** local Node tests simulate Google services; live authorization, publishing, and response collection still require Google Sheets and Forms.
 
 ```bash
+coursegrid-studio validate --input user-guide/examples/template.xlsx
+coursegrid-studio solve --input user-guide/examples/template.xlsx --output experiments/output/template-direct
 coursegrid-studio validate --input forms.xlsx
 coursegrid-studio solve --input forms.xlsx --output experiments/output/forms-reviewed
 ```
 
-### Editable templates and example regeneration
+### Shared template and example regeneration
 
-- **One template:** template.xlsx contains only days, periods, instructors, groups, rooms, and courses. Blank catalogs must be populated; the unfilled template is not a valid scheduling instance and has no reference objective. Copy it before editing.
-- **Optional tables:** add only the tables needed by your offer, with the headers defined in the input reference. Forms setup creates the three review sheets automatically; no separate intake workbook is needed.
 - **Generated set:** the CLI creates workbooks 01–05, 01-start-csv/, and template.xlsx. **It does not generate 06-paired-offer.xlsx**; preserve that supplied workbook separately.
 - **Packaging:** installers copy the whole user-guide/examples directory, including 06. Generated examples and bundled examples therefore have different coverage.
 - **Scope:** only the listed synthetic inputs belong to this distribution; there is no public 08 example. See the [experiment README](../experiments/README.md) for benchmark commands and outputs.

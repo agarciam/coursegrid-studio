@@ -79,14 +79,14 @@ On a dedicated Windows x64 test machine, run the following in PowerShell with ad
 
 ## Regression experiments and coverage
 
-The [user guide catalog](../user-guide/README.md#complete-example-and-template-catalog) describes all distributed examples and templates. The [experiment README](../experiments/README.md) documents teaching-only, one-seed, full-factorial, longer-limit, and standalone paired comparisons. The following regression variants are constructed in tests rather than distributed as additional workbooks:
+The [user guide catalog](../user-guide/README.md#complete-example-and-template-catalog) describes all distributed examples and shared template. The [experiment README](../experiments/README.md) documents teaching-only, one-seed, full-factorial, longer-limit, and standalone paired comparisons. The following regression variants are constructed in tests rather than distributed as additional workbooks:
 
 | Test / variant | Purpose and expected evidence |
 | --- | --- |
 | Five teaching cases | Assert statuses, costs, idle counts, audit, and output presence for examples 01–05. |
 | Two interchangeable INTRO sessions | Compare grouped and labelled models on a modified 01 input: both OPTIMAL, objective 2; grouped has half as many placement variables. Both audits pass and session labels 1 and 2 are exported. Deliberately corrupting the reported objective is rejected by the audit. |
 | Spanish CSV | Spanish table/column names and decimal instructor reference 001.0 resolve to roster ID 001; a period-1 block forces period 2, with time cost 4. Reusing the destination fails. |
-| Shared minimal template | CLI generates one six-core-sheet template. The documented trial solves with fixed staffing before Forms capture (objective 5) and after rank-1 review (objective 0), including open staffing and both encodings. Both audits pass; blank catalogs are rejected. |
+| Shared minimal template | CLI generates one six-core-sheet template populated with a runnable synthetic case. The documented trial solves with fixed staffing before Forms capture (objective 5) and after rank-1 review (objective 0), including open staffing and both encodings. Both audits pass; the distributed template validates without edits. |
 | Reviewed-input revisions | An obsolete availability response ID fails validation; removing the fixed-staffing no-response exception fails; an explicitly reviewed duplicate-subject exception is accepted and recorded. |
 | Fixed meeting over a clock break | Modify the resource example so a duration-two fixed lab crosses the clock break; expect INFEASIBLE and a diagnostic mentioning clock breaks. |
 | Pre-cancelled model build | A cancellation event set before solving produces CANCELLED, a summary, and no timetable. This tests reporting rather than performance. |
@@ -106,72 +106,7 @@ Deliverables are stored in distribution/ with matching SHA256SUMS. Synthetic exa
 
 Validation includes Python regression tests with actual Tk interaction, nine Forms tests, a CLI solve, the teaching reproduction check, the Linux package GUI check, and comparison of the Windows payload source and examples with the repository. Native Windows installation/uninstallation must be checked with test-setup.ps1; payload inspection on Linux does not replace this platform test.
 
-## Deploy the English-only interface (2.1.0)
-
-These are manual deployment instructions, not steps performed by the tests. Keep the application version and installer names at 2.1.0. English CLI commands accept bilingual spreadsheet/questionnaire data. No GUI controls, solver code, input normalization, Forms scripts, or datasets need replacement independently of the application package.
-
-### Python installation
-
-An existing editable installation already imports the changed source: restart any running CLI/GUI process. No editable reinstall is required. For a non-editable Python installation, reinstall in its active Python 3.12 environment from the repository root:
-
-```bash
-python -m pip install --force-reinstall --no-deps .
-```
-
-Dependencies have not changed. Uninstalling the Python package first is unnecessary.
-
-### Build both installers into a separate staging directory
-
-Installer users require rebuilt packages because installed executables contain copies of the Python code. Both platforms need rebuilding even though the GUI labels themselves are unchanged: the Linux launcher and Windows runtime also expose the CLI. Existing distribution/ assets must remain untouched until the staged builds have been tested.
-
-From the repository root, using the build prerequisites described above:
-
-```bash
-mkdir -p source/.build-cache/english-interface/linux source/.build-cache/english-interface/windows
-PYTHON=/usr/bin/python3.12 bash source/packaging/linux/build-deb.sh source/.build-cache/english-interface/linux
-.venv/bin/python source/packaging/build_wheel.py source/.build-cache/english-interface/windows
-.venv/bin/python -m pip download --only-binary=:all: --platform win_amd64 \
-  --python-version 3.12 --implementation cp --abi cp312 \
-  -c source/packaging/runtime-constraints.txt \
-  --dest source/.build-cache/english-interface/windows/wheelhouse \
-  source/.build-cache/english-interface/windows/coursegrid_studio-2.1.0-py3-none-any.whl
-```
-
-This working tree retains locally extracted NSIS and msitools under source/.build-cache/current/tools, and vendor runtime files under source/.build-cache/current/vendor. With those tools, build Windows from Linux as follows. A fresh checkout must obtain these prerequisites as described above.
-
-```bash
-NSISDIR="$PWD/source/.build-cache/current/tools/usr/share/nsis" \
-LD_LIBRARY_PATH="$PWD/source/.build-cache/current/tools/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
-.venv/bin/python source/packaging/windows/build_embedded.py \
-  --wheel source/.build-cache/english-interface/windows/coursegrid_studio-2.1.0-py3-none-any.whl \
-  --wheelhouse source/.build-cache/english-interface/windows/wheelhouse \
-  --python-zip source/.build-cache/current/vendor/python-3.12.10-embed-amd64.zip \
-  --tk-msi source/.build-cache/current/vendor/tcltk.msi \
-  --vc-redist source/.build-cache/current/vendor/vc_redist.x64.exe \
-  --makensis "$PWD/source/.build-cache/current/tools/usr/bin/makensis" \
-  --msiextract "$PWD/source/.build-cache/current/tools/usr/bin/msiextract" \
-  --output source/.build-cache/english-interface/windows/CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe
-```
-
-Close the existing desktop before testing installation. Linux can reinstall the staged package directly; no uninstall is needed:
-
-```bash
-sudo apt install --reinstall ./source/.build-cache/english-interface/linux/coursegrid-studio_2.1.0_amd64.deb
-coursegrid-studio --version
-coursegrid-studio solve --help
-coursegrid-studio validate --input /usr/share/coursegrid-studio/examples/01-start.xlsx
-coursegrid-studio-gui --installer-check /usr/share/coursegrid-studio/examples/01-start.xlsx /tmp/coursegrid-english-interface-install-check
-```
-
-Use a fresh destination for installer-check. Also check removed aliases manually against the installed CLI or rerun the CLI rejection tests in the installed environment. On a dedicated Windows machine, test the setup with administrator PowerShell:
-
-```powershell
-.\source\packaging\windows\test-setup.ps1 -Setup .\source\.build-cache\english-interface\windows\CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe
-```
-
-That smoke test installs and removes its test installation. A normal user can execute the setup to reinstall directly without a separate uninstall. Native Windows verification remains necessary; Linux cross-building is insufficient.
-
-### Build without creating or modifying an environment
+## Build without creating or modifying an environment
 
 The standard Linux recipe creates a temporary build venv, and a standard wheel build uses pip build isolation. If environment creation is prohibited, use the existing project interpreter with build tools unpacked into the ignored staging directory. This does not install the application or build dependencies into that interpreter, Anaconda, or the system. It requires the existing project runtime dependencies to be available. The optional COURSEGRID_BUILD_PYTHON path skips both venv creation and pip installation; PYTHONPATH must supply PyInstaller and the staged application metadata.
 
@@ -201,60 +136,28 @@ PYTHONPATH="$PWD/source/.build-cache/english-interface/build-tools/lib" \
 bash source/packaging/linux/build-deb.sh source/.build-cache/english-interface/linux
 ```
 
-Use the Windows build command above with that wheel. The retained current/vendor/wheelhouse already contains its pinned Windows runtime dependencies and can be passed as --wheelhouse to avoid downloading them again. Its pip --target operation populates the temporary installer payload; it does not install into the host interpreter.
+Use the Windows build command in Build the Windows x64 setup with that wheel. The retained current/vendor/wheelhouse already contains its pinned Windows runtime dependencies and can be passed as --wheelhouse to avoid downloading them again. Its pip --target operation populates the temporary installer payload; it does not install into the host interpreter.
 
-Deployment validation on Ubuntu: both staged installers built successfully using the existing interpreter and locally unpacked tools. The frozen Linux CLI and extracted Windows Python application each passed all help commands, 32 alias-rejection checks, bilingual input validation, and four solves (English/Spanish with both encodings). Linux GUI installer-check passed, including summary and Clear. Windows source, launcher, metadata, and examples were inspected against the current source. Windows native installation, Windows runtime execution, and uninstallation remain unverified; host-dependent testing is not a substitute. Both assets were then promoted to distribution/ and SHA256SUMS regenerated and verified. No environment was created, no system or Anaconda package was installed, and no system installation or GitHub publication was performed.
+## Validate and update distribution files
 
-### Promote tested builds and regenerate checksums
+Keep version **2.1.0** and the existing installer names. Build into a separate staging directory first; retain the previous distribution assets until validation succeeds. Packaging ignores spreadsheet lock files. The Windows upgrade removes the two superseded intake/template workbooks.
 
-Only after both staged packages are validated, manually replace the two distribution assets and regenerate SHA256SUMS together:
+| Check | Required evidence |
+| --- | --- |
+| Source | Run the Python and Apps Script tests above. |
+| Both payloads | Version 2.1.0, current source, required licenses, bundled examples matching user-guide/examples, and exactly one runnable template.xlsx. |
+| CLI | Help, removed Spanish flag rejection, English/Spanish input, and audited solves with both encodings. Verify examples generates the shared template. |
+| Linux desktop | Run the installed or extracted executable with --installer-check and the bundled 01 workbook in a fresh output folder. |
+| Windows | Run test-setup.ps1 on a dedicated Windows host. Linux payload inspection does not verify native installation, execution, or removal. |
+
+After validation, copy both installers to distribution/, then regenerate and verify their checksums:
 
 ```bash
-cp source/.build-cache/english-interface/linux/coursegrid-studio_2.1.0_amd64.deb distribution/
-cp source/.build-cache/english-interface/windows/CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe distribution/
 (cd distribution && sha256sum CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe coursegrid-studio_2.1.0_amd64.deb > SHA256SUMS)
 (cd distribution && sha256sum -c SHA256SUMS)
 ```
 
-Then close the desktop and install from the distribution folder if it was not already installed from staging:
-
-```bash
-sudo apt install --reinstall ./distribution/coursegrid-studio_2.1.0_amd64.deb
-coursegrid-studio-gui
-```
-
-### Update the existing GitHub release
-
-No version increment or new release is required or recommended for this 2.1.0 consolidation. Commit the parser, tests, affected manuals, and (after promotion) distribution/SHA256SUMS. Installer binaries remain excluded from Git. Review unrelated local changes before staging; use `git add -p user-guide/README.md` when that file contains separate edits.
-
-```bash
-git add source/src/coursegrid_studio/cli.py source/tests/test_cli.py source/tests/test_workflow.py source/README.md \
-  source/packaging/build_wheel.py source/packaging/linux/build-deb.sh
-git add -p user-guide/README.md
-git add distribution/SHA256SUMS
-git diff --cached
-git commit -m "Consolidate English CLI controls with bilingual input support"
-git push origin main
-```
-
-To align the existing release's source archives, intentionally move only its tag to the reviewed release commit:
-
-```bash
-git tag -f v2.1.0 HEAD
-git push --force origin refs/tags/v2.1.0
-```
-
-With GitHub CLI installed and authenticated for repository write access, replace the existing assets:
-
-```bash
-gh release upload v2.1.0 \
-  distribution/CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe \
-  distribution/coursegrid-studio_2.1.0_amd64.deb distribution/SHA256SUMS \
-  --clobber --repo agarciam/coursegrid-studio
-```
-
-Alternatively, edit the v2.1.0 release in the GitHub web interface and replace those same three assets. The release title, version, and filenames remain unchanged. If tag protection or release immutability rejects replacement, stop and resolve that policy with the repository owner; do not silently create a different version or delete the release. No deployment/publication commands above run automatically.
-
+Close the desktop and [reinstall the package](../user-guide/README.md#reinstall-the-desktop-application). No separate uninstall is needed for a normal upgrade. Installer users need no pip installation. See [distribution publishing](../distribution/README.md#publishing-the-release) for the existing v2.1.0 release; the source, tag, installers, and checksum file must refer to the same reviewed build.
 
 ---
 

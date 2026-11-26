@@ -201,18 +201,9 @@ def test_shared_template_supports_direct_and_reviewed_input(tmp_path, grouped):
 
     assert tables == read_tables(workbook(tmp_path, 'generated-template', template()))[0]
     assert set(tables) == set(CORE)
-    assert len(tables['days']) == 5 and len(tables['periods']) == 8
-    assert all(not tables[name] for name in CORE if name not in ('days', 'periods'))
-    with pytest.raises(InputError):
-        prepare(tables)
-    tables['days'] = [dict(day='Mon', order=1)]
-    tables['periods'] = [dict(period=i, start=f'{i + 7:02d}:00', end=f'{i + 8:02d}:00')
-                         for i in (1, 2)]
-    tables['instructors'] = [dict(id='I1')]
-    tables['groups'] = [dict(id='G1', size=16)]
-    tables['rooms'] = [dict(id='R1', capacity=24, type='classroom')]
-    tables['courses'] = [dict(id='INTRO', group='G1', sessions=1, duration=1,
-                              subject='S1', instructor='I1')]
+    assert len(tables['days']) == 1 and len(tables['periods']) == 2
+    assert all(len(tables[name]) == 1 for name in CORE if name not in ('days', 'periods'))
+    assert run(source, mode='validate')['status'] == 'VALIDATED'
     options = Options(grouped=grouped)
     direct = run(workbook(tmp_path, 'direct', tables), tmp_path / 'direct-result', options=options)
     assert (direct['status'], direct['objective'], direct['audit']) == ('OPTIMAL', 5, 'passed')

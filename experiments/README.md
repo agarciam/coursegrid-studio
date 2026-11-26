@@ -126,7 +126,7 @@ No archived paper-results dataset is supplied as tracked experiment input. Exist
 
 The workflow refuses existing destinations. The runner stages a complete experiment in a temporary sibling directory and publishes it only when successful; an exception removes the staged experiment. Review terminal errors rather than assuming a partial destination contains valid results. Use a different folder for retries. If imports fail, install the package in the interpreter used for the command. If a version check fails, use the documented source/version. Increase `--seconds` for a separately labelled sensitivity experiment when results are UNKNOWN or FEASIBLE; do not overwrite the default experiment. Time limits, CPU performance, Python/OR-Tools versions, and solver settings affect timings and incumbents.
 
-The Forms intake exercise and empty templates are preparation workflows, not additional paper benchmark cases. Regression-only variants (two interchangeable sessions, Spanish CSV, stale reviews, clock-break conflicts, and cancellation) are documented in [source/README.md](../source/README.md#regression-experiments-and-coverage).
+The shared template contains a runnable synthetic case for direct input and Forms intake; it is a preparation workflow, not an additional paper benchmark case. Regression-only variants (two interchangeable sessions, Spanish CSV, stale reviews, clock-break conflicts, and cancellation) are documented in [source/README.md](../source/README.md#regression-experiments-and-coverage).
 
 ## Complete scenario checklist
 

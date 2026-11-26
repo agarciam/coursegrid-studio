@@ -39,6 +39,9 @@ Section "CourseGrid Studio"
     SetRegView 64
     SetShellVarContext all
     SetOutPath "$INSTDIR"
+    ; Remove superseded distributed templates when upgrading the same version.
+    Delete "$INSTDIR\examples\07-forms-intake.xlsx"
+    Delete "$INSTDIR\examples\forms-template.xlsx"
     File /r "${PAYLOAD_DIR}/*"
     WriteUninstaller "$INSTDIR\Uninstall.exe"
     CreateShortcut "$SMPROGRAMS\CourseGrid Studio.lnk" "$INSTDIR\runtime\pythonw.exe" '"$INSTDIR\launcher.py"'

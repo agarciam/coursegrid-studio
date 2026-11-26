@@ -65,7 +65,12 @@ install -m 0644 /usr/share/doc/libpython3.12-stdlib/copyright "$assets/licenses/
 install -m 0644 /usr/share/doc/libtcl8.6/copyright "$assets/licenses/Tcl.txt"
 install -m 0644 /usr/share/doc/libtk8.6/copyright "$assets/licenses/Tk.txt"
 install -m 0644 /usr/share/doc/tk8.6-blt2.5/copyright "$assets/licenses/BLT.txt"
-cp -R "$repo/user-guide/examples" "$assets/examples"
+"$python" - "$repo/user-guide/examples" "$assets/examples" <<'PY_EXAMPLES'
+import shutil
+import sys
+
+shutil.copytree(sys.argv[1], sys.argv[2], ignore=shutil.ignore_patterns(".~lock.*", "~$*"))
+PY_EXAMPLES
 
 cat > "$package/usr/bin/coursegrid-studio" <<'SH'
 #!/bin/sh
