@@ -22,6 +22,7 @@ function fixture() {
   const properties = new Map();
   const formList = [];
   const currentResponses = [];
+  const createdSheets = [];
   let batchCalls = 0;
   const rowCapacity = new Map(names.map(name => [name, 3]));
   const workbook = {
@@ -31,11 +32,31 @@ function fixture() {
     getSheetByName(name) {
       if (!Object.hasOwn(sheets, name)) return null;
       return {
-        getDataRange: () => ({getDisplayValues: () => sheets[name].map(row => [...row])}),
-        getLastRow: () => sheets[name].length,
+        getDataRange: () => ({getDisplayValues() {
+          const width = Math.max(1, ...sheets[name].map(row => row.length));
+          return sheets[name].map(row => Array.from({length: width}, (_, index) => row[index] ?? ''));
+        }}),
+        getLastRow: () => sheets[name].reduce((last, row, index) =>
+          row.some(value => String(value).trim()) ? index + 1 : last, 0),
         getMaxRows: () => rowCapacity.get(name),
         getSheetId: () => names.indexOf(name) + 1,
+        getRange(row, column, height, width) {
+          assert.deepEqual([row, column, height], [1, 1, 1]);
+          return {setValues(values) {
+            assert.equal(values.length, 1);
+            assert.equal(values[0].length, width);
+            sheets[name].splice(0, 1, Array.from(values[0]));
+          }};
+        },
       };
+    },
+    insertSheet(name) {
+      assert.ok(!Object.hasOwn(sheets, name));
+      sheets[name] = [];
+      if (!names.includes(name)) names.push(name);
+      rowCapacity.set(name, 3);
+      createdSheets.push(name);
+      return this.getSheetByName(name);
     },
   };
 
@@ -138,8 +159,73 @@ function fixture() {
       })),
     };
   }
-  return {sheets, formList, currentResponses, globals, response, state, properties, batchCalls: () => batchCalls};
+  return {sheets, formList, currentResponses, globals, response, state, properties,
+    createdSheets, batchCalls: () => batchCalls};
 }
+
+for (const setup of ['setupIntake', 'setupIntakeSpanish']) {
+  test(setup + ' creates missing review sheets and supports synchronization', () => {
+    const {globals, sheets, createdSheets, formList} = fixture();
+    const expected = Object.fromEntries(['reception', 'availability', 'eligibility']
+      .map(name => [name, [...sheets[name][0]]]));
+    for (const name of Object.keys(expected)) delete sheets[name];
+    globals[setup]();
+    assert.deepEqual(createdSheets, Object.keys(expected));
+    for (const [name, header] of Object.entries(expected)) assert.deepEqual(sheets[name], [header]);
+    globals[setup]();
+    assert.equal(createdSheets.length, 3);
+    assert.equal(formList.length, 1);
+    globals.syncResponses();
+    assert.equal(sheets.reception[1][1], 'NO_RESPONSE');
+    assert.equal(sheets.availability.length, 1);
+    assert.equal(sheets.eligibility.length, 1);
+  });
+}
+
+test('creates reception and availability without changing existing manual eligibility', () => {
+  const {globals, sheets, createdSheets} = fixture();
+  const manual = JSON.parse(JSON.stringify(sheets.eligibility));
+  delete sheets.reception;
+  delete sheets.availability;
+  globals.setupIntake();
+  globals.setupIntake();
+  assert.deepEqual(createdSheets, ['reception', 'availability']);
+  assert.deepEqual(sheets.eligibility, manual);
+});
+
+test('initializes existing empty sheets and recreates a missing sheet during sync', () => {
+  const {globals, sheets, createdSheets} = fixture();
+  const expected = [...sheets.reception[0]];
+  sheets.reception = [];
+  sheets.availability = [['', '']];
+  globals.setupIntake();
+  assert.deepEqual(sheets.reception, [expected]);
+  assert.deepEqual(createdSheets, []);
+  delete sheets.availability;
+  globals.syncResponses();
+  assert.deepEqual(createdSheets, ['availability']);
+  assert.equal(sheets.availability[0][0], 'instructor');
+});
+
+test('rejects malformed populated review sheets before creating missing sheets', () => {
+  const {globals, sheets, createdSheets, formList} = fixture();
+  delete sheets.reception;
+  sheets.eligibility[0].push('notes');
+  const before = JSON.stringify(sheets);
+  assert.throws(() => globals.setupIntake(), /template columns on eligibility/);
+  assert.equal(JSON.stringify(sheets), before);
+  assert.deepEqual(createdSheets, []);
+  assert.equal(formList.length, 0);
+});
+
+test('still requires populated core catalogs', () => {
+  const {globals, sheets, createdSheets, formList} = fixture();
+  delete sheets.instructors;
+  delete sheets.reception;
+  assert.throws(() => globals.setupIntake(), /Missing worksheet instructors/);
+  assert.deepEqual(createdSheets, []);
+  assert.equal(formList.length, 0);
+});
 
 test('creates one linked draft form with a full period grid and five ranked choices', () => {
   const {globals, formList, sheets, state, properties} = fixture();

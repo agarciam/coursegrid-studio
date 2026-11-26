@@ -6,13 +6,27 @@ const REVIEW_COLUMNS = {
 };
 
 function readReviewTables_(workbook) {
-  return Object.fromEntries(Object.entries(REVIEW_COLUMNS).map(([name, fields]) => {
+  const tables = {};
+  const initialize = [];
+  // Validate populated sheets before creating anything; never repair by overwriting data.
+  for (const [name, fields] of Object.entries(REVIEW_COLUMNS)) {
+    const sheet = workbook.getSheetByName(name);
+    if (!sheet || sheet.getLastRow() === 0) {
+      initialize.push({name, fields, sheet});
+      continue;
+    }
     const table = table_(workbook, name, fields);
     if (table.columns.length !== fields.length) {
       throw new Error('Use the template columns on ' + name + '. Put extra notes in a separate worksheet.');
     }
-    return [name, table];
-  }));
+    tables[name] = table;
+  }
+  for (const {name, fields, sheet} of initialize) {
+    const target = sheet || workbook.insertSheet(name);
+    target.getRange(1, 1, 1, fields.length).setValues([fields]);
+    tables[name] = table_(workbook, name, fields);
+  }
+  return tables;
 }
 
 function key_(...fields) {

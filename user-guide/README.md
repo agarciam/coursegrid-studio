@@ -381,16 +381,19 @@ For direct scheduling, enter approvals in `eligibility` and rules in `blocks` an
 - In `reception`, use `instructor`, `status`, `response_id`, and optionally `date` and `detail`. An active instructor needs an `OK` current response and one reviewed availability row per day and period. When the response ID changes, review the corresponding rows again.
 - In `availability`, use `instructor`, `day`, `period`, `decision`, `response_id` and optionally `answer`. `AVAILABLE` adds no rule, `PREFERENCE` charges `avoidance_penalty` and `BLOCK` forbids the slot. Use decisions for administrative review. The captured answer is metadata.
 - In `eligibility`, use the same response ID or `MANUAL` for an administrative pair. Resolve pending decisions for open staffing. If someone is fixed to a course, the explicit course assignment authorizes that pairing and the loads, availability and placement rules still apply.
-- Set `allow_no_response=1` only for an instructor with a fixed course who has no availability rows and either no reception row or `NO_RESPONSE` with a blank response ID. That instructor can teach only explicitly assigned courses in that run. To accept a reviewed duplicate-subject error, record `status=ERROR`, `allow_duplicate_subjects=1` and a JSON list consisting only of entries like `["Duplicate subject: S1"]`. The summary records this exception.
+- Set `allow_no_response=1` in the instructor's row of `instructors` only when that instructor has a fixed course, no availability rows, and either no reception row or `NO_RESPONSE` with a blank response ID. That instructor can teach only explicitly assigned courses in that run.
 
-#### Google Forms capture
+#### Where to specify allow_duplicate_subjects
 
-The [form setup guide](#create-a-google-form-for-instructor-intake-link-4) explains how the administrative workbook creates the Google Form, reads submissions, assigns response revisions and stages the three reviewed sheets. A successful validation checks the workbook structure and review decisions. Run the optimizer to determine feasibility.
+Set `allow_duplicate_subjects` to **`1` in the `reception` sheet, on the row of the instructor whose current response is being reviewed**. In the supplied templates this is column F; identify it by its header because column order is flexible. For CSV input, use the same column in `reception.csv`. This is a workbook review field, not a CLI option or a setting in `settings` or `instructors`.
 
-<a id="create-a-google-form-for-instructor-intake" name="create-a-google-form-for-instructor-intake"></a>
-<a id="create-a-google-form-for-instructor-intake-link-2" name="create-a-google-form-for-instructor-intake-link-2"></a>
+- Synchronize responses first, then review the duplicate subject request and the retained highest-ranked choice.
+- Keep `status=ERROR` and the actual current `response_id` on that reception row. Set `allow_duplicate_subjects=1` only after accepting this specific duplicate-subject error; blank or `0` does not authorize it.
+- The `errors` cell must contain a nonempty JSON list consisting only of duplicate-subject messages, for example `["Duplicate subject: S1"]` when the repeated subject is S1. Preserve the captured error details; do not remove other errors merely to enable the exception.
+- Complete the matching availability and eligibility reviews as usual. The exception does not waive other validation or scheduling rules.
+- A different response revision requires a fresh review. Other capture errors require a corrected submission. The summary records any accepted duplicate-subject exception.
+
 <a id="create-a-google-form-for-instructor-intake-link-3" name="create-a-google-form-for-instructor-intake-link-3"></a>
-<a id="create-a-google-form-for-instructor-intake-link-4" name="create-a-google-form-for-instructor-intake-link-4"></a>
 
 ## Create a Google Form for instructor intake
 
@@ -399,10 +402,18 @@ The intake scripts create a linked Google Form in English or Spanish. The admini
 ### Set up the workbook and script
 
 1. Upload [07-forms-intake.xlsx](examples/07-forms-intake.xlsx) for the synthetic trial or [forms-template.xlsx](examples/forms-template.xlsx) for a new teaching offer. Open it in Google Sheets. If it opens as an Excel file, choose **File → Save as Google Sheets**. Work in the resulting Google spreadsheet. [Google Sheets Excel guidance](https://support.google.com/docs/answer/9331167?hl=en)
-2. Fill the six core sheets `days`, `periods`, `instructors`, `groups`, `rooms` and `courses`. Leave the headers intact on `reception`, `availability` and `eligibility`. The `subjects` catalog is optional. When present, its `id` column supplies the subject dropdown choices. Otherwise, the script uses the subjects in `courses`, with the course ID as the subject for fixed staffing when that field is blank.
+2. Fill the six core sheets `days`, `periods`, `instructors`, `groups`, `rooms` and `courses`. Setup automatically creates missing `reception`, `availability`, and `eligibility` sheets with their required English headers, and initializes them if completely empty. Keep existing populated sheets and their headers intact. The `subjects` catalog is optional. When present, its `id` column supplies the subject dropdown choices. Otherwise, the script uses the subjects in `courses`, with the course ID as the subject for fixed staffing when that field is blank.
 3. In the administrative spreadsheet, choose **Extensions → Apps Script**. Create the two script files [`Intake.gs`](forms/Intake.gs) and [`Review.gs`](forms/Review.gs) using the contents supplied here. In **Project Settings**, enable **Show “appsscript.json” manifest file in editor** and copy in the supplied manifest. The manifest selects the V8 JavaScript runtime, the time zone and the Advanced Sheets service used for the review write. If the script uses a standard Google Cloud project, enable the Google Sheets API in that project. [Manifest documentation](https://developers.google.com/apps-script/concepts/manifests) · [Advanced services](https://developers.google.com/apps-script/guides/services/advanced)
 4. Choose the questionnaire language. Run `setupIntake` for English or `setupIntakeSpanish` for Spanish in the Apps Script editor. The **CourseGrid Studio** menu also offers **Set up English form** and **Set up Spanish form** after the workbook is reopened. Authorize the requested Forms and Sheets access for the account that manages the workbook. The execution log and **Show form links** provide the edit and response links.
 5. Open the edit link, choose the intended respondent access and publish the form to make its respondent link usable. Submit a trial response. Choose **CourseGrid Studio → Sync responses**, or run `syncResponses` from the Apps Script editor. The linked response tab keeps the original answers. [Google Forms response destinations](https://support.google.com/docs/answer/2917686?hl=en)
+
+### Automatic review-sheet creation
+
+Both English and Spanish setup use the same administrative sheets. Setup and subsequent synchronization create missing reception, availability, and eligibility sheets, or initialize their headers when completely empty. Repeating setup reuses those sheets and the linked form. Existing review rows and manual eligibility entries are preserved during setup; normal synchronization still follows the response-revision rules below.
+
+If a populated review sheet has invalid headers or extra columns, the script stops for correction rather than overwriting it. Core input sheets must already contain the teaching offer; they are not generated automatically. Creating a missing review sheet restores its structure, not deleted responses, manual rows, or review decisions. Recover deleted data from a backup when necessary.
+
+If setup reports `Missing worksheet reception` with an earlier script copy, replace the contents of Review.gs in the spreadsheet's Apps Script project with the repository file, save, and rerun setupIntake for English or setupIntakeSpanish for Spanish. Replace the existing script instead of adding a second copy. Continue with synchronization and administrative review before exporting the workbook.
 
 ### Questions generated by the script
 

@@ -92,7 +92,7 @@ The [user guide catalog](../user-guide/README.md#complete-example-and-template-c
 | Decimal reference with active/inactive roster | Reference 723.0 resolves to 723 when active; an inactive instructor remains ineligible. |
 | CLI explicit and compact syntax | `solve` and option-only invocations honor English flags, seed, both encodings, and first-incumbent mode; reject Spanish interface aliases while accepting bilingual input; assert an audited optimum and canonical manifest mode solve. Help advertises solve. |
 | Desktop interaction | Operate actual Tk controls for offline help, About/license, loading a supplied example, Validate, and Solve, and check timetable output. Requires a graphical display; the test skips when Tk cannot open one. |
-| Apps Script simulation | Three Node tests cover English setup, Spanish setup with English administrative values, and synchronization/review revisions and deletion handling using simulated services. They do not authorize live Google accounts. |
+| Apps Script simulation | Node tests cover automatic creation of missing review sheets, empty-sheet initialization, preservation of populated/manual rows, invalid-header rejection, English/Spanish setup, and synchronization/review revisions and deletion handling using simulated services. They do not authorize live Google accounts. |
 
 Execute `python -m pytest` and `node --test user-guide/forms/tests/intake.test.cjs` from the root. These are functional regression checks, not published timing measurements. The installer checks use the bundled 01 workbook and actual desktop controls to require OPTIMAL, objective 0, audit passed, HTML export, working help/license resources, visible objective/audit details, Clear behavior, and absence of Save examples. Linux CI also validates and solves that workbook through the installed CLI. Windows test-setup.ps1 installs, exercises, and uninstalls its test installation on a dedicated Windows host. None of these installer checks runs the full factorial benchmark.
 
@@ -103,7 +103,7 @@ The first release uses application version 2.1.0 for the Python package, Linux i
 
 Deliverables are stored in distribution/ with matching SHA256SUMS. Synthetic example generation is available through the CLI examples command. The desktop provides Validate, Diagnose, Solve, Cancel, Open result, and Clear, with detailed result reporting. The [user guide](../user-guide/README.md) describes the interface and input formats.
 
-Validation includes Python regression tests with actual Tk interaction, three Forms tests, a CLI solve, the teaching reproduction check, the Linux package GUI check, and comparison of the Windows payload source and examples with the repository. Native Windows installation/uninstallation must be checked with test-setup.ps1; payload inspection on Linux does not replace this platform test.
+Validation includes Python regression tests with actual Tk interaction, nine Forms tests, a CLI solve, the teaching reproduction check, the Linux package GUI check, and comparison of the Windows payload source and examples with the repository. Native Windows installation/uninstallation must be checked with test-setup.ps1; payload inspection on Linux does not replace this platform test.
 
 ## Deploy the English-only interface (2.1.0)
 
