@@ -86,7 +86,7 @@ The [user guide catalog](../user-guide/README.md#complete-example-and-template-c
 | Five teaching cases | Assert statuses, costs, idle counts, audit, and output presence for examples 01–05. |
 | Two interchangeable INTRO sessions | Compare grouped and labelled models on a modified 01 input: both OPTIMAL, objective 2; grouped has half as many placement variables. Both audits pass and session labels 1 and 2 are exported. Deliberately corrupting the reported objective is rejected by the audit. |
 | Spanish CSV | Spanish table/column names and decimal instructor reference 001.0 resolve to roster ID 001; a period-1 block forces period 2, with time cost 4. Reusing the destination fails. |
-| Shared minimal template | CLI generates one six-core-sheet template populated with a runnable synthetic case. The documented trial solves with fixed staffing before Forms capture (objective 5) and after rank-1 review (objective 0), including open staffing and both encodings. Both audits pass; the distributed template validates without edits. |
+| Shared minimal template | CLI generates English and Spanish six-core-sheet templates populated with the same runnable synthetic case. The documented trial solves with fixed staffing before Forms capture (objective 5) and after rank-1 review (objective 0), including open staffing and both encodings. Both audits pass; the distributed template validates without edits. |
 | Reviewed-input revisions | An obsolete availability response ID fails validation; removing the fixed-staffing no-response exception fails; an explicitly reviewed duplicate-subject exception is accepted and recorded. |
 | Fixed meeting over a clock break | Modify the resource example so a duration-two fixed lab crosses the clock break; expect INFEASIBLE and a diagnostic mentioning clock breaks. |
 | Pre-cancelled model build | A cancellation event set before solving produces CANCELLED, a summary, and no timetable. This tests reporting rather than performance. |
@@ -146,7 +146,7 @@ Keep version **2.1.0** and the existing installer names. Build into a separate s
 | --- | --- |
 | Source | Run the Python and Apps Script tests above. |
 | Both payloads | Version 2.1.0, current source, required licenses, bundled examples matching user-guide/examples, and both runnable templates. |
-| CLI | Help, removed Spanish flag rejection, English/Spanish input, and audited solves with both encodings. Verify examples generates the shared template. |
+| CLI | Help, removed Spanish flag rejection, English/Spanish input, and audited solves with both encodings. Verify examples generates both templates. |
 | Linux desktop | Run the installed or extracted executable with --installer-check and the bundled 01 workbook in a fresh output folder. |
 | Windows | Run test-setup.ps1 on a dedicated Windows host. Linux payload inspection does not verify native installation, execution, or removal. |
 
@@ -169,4 +169,4 @@ See the main repository for licensing and citation information.
 
 ## Bilingual templates and review dropdowns
 
-[English template](../user-guide/examples/template.xlsx) · [Spanish template](../user-guide/examples/template_spanish.xlsx). Both are distributed with the installers. See the [Forms review guide](../user-guide/forms/README.md) for setup language, dropdown decisions, updates, export and live verification.
+[English template](../user-guide/examples/template.xlsx) · [Spanish template](../user-guide/examples/template_spanish.xlsx). Both are distributed with the installers. See the [complete user-guide workflow](../user-guide/README.md#create-a-google-form-for-instructor-intake) for setup language, dropdown decisions, updates, export and live verification.

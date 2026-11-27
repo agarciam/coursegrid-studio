@@ -45,4 +45,4 @@ See the main repository for licensing and citation information.
 
 ## Bilingual templates and review dropdowns
 
-[English template](../user-guide/examples/template.xlsx) · [Spanish template](../user-guide/examples/template_spanish.xlsx). Both are distributed with the installers. See the [Forms review guide](../user-guide/forms/README.md) for setup language, dropdown decisions, updates, export and live verification.
+[English template](../user-guide/examples/template.xlsx) · [Spanish template](../user-guide/examples/template_spanish.xlsx). Both are distributed with the installers. See the [complete user-guide workflow](../user-guide/README.md#create-a-google-form-for-instructor-intake) for setup language, dropdown decisions, updates, export and live verification.

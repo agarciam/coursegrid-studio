@@ -16,6 +16,4 @@ Licensed under the [MIT License](LICENSE). For academic use, cite the software u
 
 **CourseGrid Studio 2.1.0** is the first release for Linux and Windows. See [release details and installers](distribution/README.md#release-210).
 
-## Bilingual templates and review dropdowns
-
-[English template](user-guide/examples/template.xlsx) · [Spanish template](user-guide/examples/template_spanish.xlsx). Both are distributed with the installers. See the [Forms review guide](user-guide/forms/README.md) for setup language, dropdown decisions, updates, export and live verification.
+Choose an [English or Spanish template and follow the complete questionnaire-to-validation workflow](user-guide/README.md#choose-a-template) in the user guide.

@@ -264,14 +264,14 @@ Every Diagnose or Solve operation needs a new output directory on the command li
 | `timetable.xlsx`, `timetable.csv`, `timetable.html` | Audited timetable in spreadsheet, tabular and printable formats, when a solution exists. |
 | `assignments.csv` | Selected instructor for each course, when a solution exists. |
 
-Copy [template.xlsx](examples/template.xlsx) to prepare a new offer. See the [input reference](#input-reference) for the columns and scheduling rules. The [Google Forms guide](#create-a-google-form-for-instructor-intake) explains how to create an English or Spanish questionnaire and export a reviewed workbook. The scheduler accepts reviewed workbooks with English or Spanish table headers.
+Choose a starting workbook in [Choose a template](#choose-a-template) to prepare a new offer. See the [input reference](#input-reference) for the columns and scheduling rules. The [Google Forms guide](#create-a-google-form-for-instructor-intake) explains how to create an English or Spanish questionnaire and export a reviewed workbook. The scheduler accepts reviewed workbooks with English or Spanish table headers.
 
 <a id="input-reference" name="input-reference"></a>
 <a id="input-reference-link-2" name="input-reference-link-2"></a>
 
 ## Input reference
 
-Start with a copy of the [editable template](examples/template.xlsx) or the [first example](examples/01-start.xlsx). CourseGrid Studio accepts two input formats:
+Start with a copy of either [template](#choose-a-template) or the [first example](examples/01-start.xlsx). CourseGrid Studio accepts two input formats:
 
 - **Excel workbook.** Use one worksheet per table and give each worksheet the corresponding table name, such as `courses`.
 - **CSV folder.** Save each table as a comma-separated UTF-8 file named after the table, such as `courses.csv`. Keep all files in the same folder.
@@ -392,16 +392,21 @@ The intake scripts create a linked Google Form in English or Spanish. The admini
 
 The administrative spreadsheet is the **native Google Sheets document containing the teaching-offer tables**, with Apps Script opened from that same document. It is not the Google Form, a standalone script project, or only the raw form-response tab.
 
-Use [template.xlsx](examples/template.xlsx) for both direct scheduling input and Forms intake. It is ready to validate, solve, or import into Google Sheets. The questionnaire trial below describes its synthetic data; replace those rows with your own before setting up a real offer.
+### Choose a template
 
-Use [template.xlsx](examples/template.xlsx) for English or [template_spanish.xlsx](examples/template_spanish.xlsx) for Spanish. Either template works with either setup function. Keep supported names and headers; the scripts recognize the same Spanish aliases as the importer. See the [review dropdown reference](forms/README.md) for both languages.
+| Template | Starting workbook |
+| --- | --- |
+| [template.xlsx](examples/template.xlsx) | English worksheet names and column headers, with a runnable sample offer for direct scheduling or questionnaire intake. |
+| [template_spanish.xlsx](examples/template_spanish.xlsx) | Spanish worksheet names and column headers for the same scheduling workflow. Sample IDs, day and room-type labels, numeric defaults, and wildcards remain unchanged. |
+
+Both generated workbooks contain the same runnable minimal offer and validate without edits. Copy one, then replace its synthetic data with your own before setting up a real offer; the [questionnaire trial](#questionnaire-trial-with-the-shared-template) describes the included sample. Either template works with either questionnaire setup function. The setup function selects the questionnaire and review dropdown language independently of browser or Google Account language.
 
 For the complete capture-to-scheduling workflow, retain these worksheet groups:
 
 | Worksheets | Requirement |
 | --- | --- |
-| days, periods, instructors, groups, rooms, courses | Six core scheduling sheets; populate before using the full workflow. Required/optional input columns are listed in Core tables above. |
-| reception, availability, eligibility | Managed review sheets; setup creates missing sheets or initializes entirely empty ones. Existing populated sheets must have exactly the headers below, in any order, without extra columns. |
+| days, periods, instructors, groups, rooms, courses | Six core scheduling sheets; populate before using the full workflow. See [Core tables](#core-tables) for required and optional columns. |
+| reception, availability, eligibility | Managed review sheets; setup creates missing sheets or initializes entirely empty ones. Existing populated sheets must have exactly the headers below in any order, without extra columns. Existing Spanish headers are also accepted; use the canonical header sets below when creating sheets manually. |
 | subjects | Optional subject catalog. If present, it needs nonempty, distinct id values; name/semester are optional. Otherwise subjects come from courses.subject, falling back to the course id. |
 | blocks, fixed, preferences, settings | Optional scheduling rules/weights. Their column definitions are in Staffing, hard blocks and preferences above. These sheets are not created by form setup. Retain them when importing/exporting an offer that uses them. |
 | Linked raw form-response tab | Created by Google Forms when linked. Do not create or rename this tab as reception; synchronization derives reviewed tables from the linked form's responses. |
@@ -422,14 +427,14 @@ The review sheets require these complete header sets for Apps Script, even thoug
 
 | Step | Where | Action |
 | --- | --- | --- |
-| 1. Import | New blank Google Sheets document → File → Import → Upload | Select template.xlsx. Choose Replace spreadsheet **only in this blank document** and import all tabs. If opening an Excel file directly from Drive, use File → Save as Google Sheets instead. |
+| 1. Import | New blank Google Sheets document → File → Import → Upload | Select the workbook from [Choose a template](#choose-a-template). Choose Replace spreadsheet **only in this blank document** and import all tabs. If opening an Excel file directly from Drive, use File → Save as Google Sheets instead. |
 | 2. Check data | Administrative spreadsheet | Check the sheet names and headers above. For a new offer, replace the synthetic rows in the six core tables with your data. Keep IDs consistent and period times in HH:MM format. |
 | 3. Add scripts | Same spreadsheet → Extensions → Apps Script → Editor  | Name the project: CourseGrid Studio. Create two script files named Intake and Review, then paste the contents of [Intake.gs](forms/Intake.gs) and [Review.gs](forms/Review.gs). The editor supplies the .gs extension. Replace existing contents rather than creating duplicate functions. |
-| 4. Enable Sheets service | Apps Script editor → Editor → Services → + (Add a service) | Select Google Sheets API / Sheets API, version v4, identifier Sheets, and click Add. Skip if already listed. Sync responses needs this service to write the review sheets together; the setup functions do not enable it. |
+| 4. Enable Sheets service | Apps Script editor → Editor → Services → + (Add a service) | Select Google Sheets API / Sheets API, version v4, identifier Sheets, and click Add. Skip if already listed. Setup and synchronization need this service to apply review dropdowns; synchronization also writes the review sheets together. The scripts do not enable it automatically. |
 | 5. Create form | Apps Script function selector | Return to Intake and select `setupIntake`. For Spanish, select `setupIntakeSpanish`. Click **Run** and authorize the requested access to Google Forms and Google Sheets. Do not use `onOpen` as the setup function. |
 | 6. Publish | Form edit link in the execution log | Check respondent access, publish the form, and open its respondent link. Reopen the administrative spreadsheet to see CourseGrid Studio → Show form links. |
-| 7. Test and review | Respondent form, then administrative spreadsheet | Submit a trial response. Choose CourseGrid Studio → Sync responses, then review reception, availability, and eligibility. The questionnaire trial below supplies the values. |
-| 8. Export | Google Sheets → File → Download → Microsoft Excel (.xlsx) | After completing review, download the workbook and use Validate, then Solve in CourseGrid Studio. |
+| 7. Test and review | Respondent form, then administrative spreadsheet | Submit a trial response, then choose **CourseGrid Studio → Sync responses**. Follow [Review the responses](#review-the-responses); the [questionnaire trial](#questionnaire-trial-with-the-shared-template) supplies sample data. |
+| 8. Export and validate | Google Sheets, then CourseGrid Studio | Follow [Export the reviewed input](#export-the-reviewed-input) to download, validate, and solve the completed workbook. |
 
 References: [Excel import/conversion](https://support.google.com/docs/answer/9331167?hl=en), [Sheets service setup](https://developers.google.com/apps-script/guides/services/advanced), [authorization](https://developers.google.com/apps-script/guides/services/authorization), and [automatic onOpen menu](https://developers.google.com/apps-script/guides/triggers#onopene).
 
@@ -441,7 +446,7 @@ References: [Excel import/conversion](https://support.google.com/docs/answer/933
 | Instructor | Required dropdown drawn from active rows of `instructors`. Each option shows the ID and the name when present. |
 | Availability grid | One required multiple-choice grid per day in `days`. Each row shows a period and its time interval. |
 | Subject request | Up to five optional subject choices. The first choice has rank 1 and the fifth has rank 5. Each subject appears at most once in a valid response. |
-| Teaching experience | Optional for each requested subject. Synchronization records `YES`, `NO` or `UNDECLARED` for the coordinator. |
+| Teaching experience | Optional for each requested subject: English choices are `YES`, `NO`, `UNDECLARED`; Spanish choices are `Sí, la he impartido`, `No la he impartido`, `Sin declarar`. Synchronization records `YES`, `NO` or `UNDECLARED` for the coordinator in either language. |
 | Notes | Optional comments for the coordinator. Read them in the linked responses tab. |
 
 | English form | Spanish form | Value in `availability.answer` |
@@ -450,17 +455,25 @@ References: [Excel import/conversion](https://support.google.com/docs/answer/933
 | Prefer to avoid | Prefiero evitarlo | `Prefer to avoid` |
 | Unavailable | No disponible | `Unavailable` |
 
-Run the setup function for the linked form's language again to refresh instructor and subject choices. The workbook stores its form language, question IDs and period grid. Start with a new intake workbook for a different calendar or questionnaire language.
+Run the setup function for the linked form's language again to refresh instructor and subject choices and reapply dropdowns to existing and future review rows. To update an existing script project, replace both script files in step 3 and rerun its setup function, then **Sync responses**. Preserve the document properties, linked form, raw responses, and review sheets. The workbook stores its form language, question IDs and period grid; start with a new intake workbook for a different calendar or questionnaire language.
 
 ### Review the responses
 
-After **CourseGrid Studio → Sync responses**, as described in [Set up the questionnaire](#set-up-the-questionnaire), review the administrative spreadsheet in this order. Make manual edits between synchronization runs.
+After **CourseGrid Studio → Sync responses**, review the administrative spreadsheet in this order. Use the dropdowns between synchronization runs; setup and synchronization apply them to existing and future review rows.
 
-1. **Check `reception`.** Each active instructor has a row. A status of `OK` means the submission passed capture checks; `NO_RESPONSE` means no current submission; `ERROR` identifies problems in `errors`. Request a submission or correction as needed. For a duplicate-subject exception, use [allow_duplicate_subjects](#where-to-set-allow_duplicate_subjects); for a permitted missing response, see [Reviewed intake](#reviewed-intake). Record coordinator notes in `detail`.
-2. **Review `availability`.** For each instructor, day, and period, compare `answer` with `decision`. Use the dropdown to choose `AVAILABLE` (no restriction or charge), `PREFERENCE` (an avoidance charge), or `BLOCK` (teaching prohibited).
-3. **Review `eligibility`.** Check each instructor–subject pair and its `rank`. For open staffing, use the dropdown to choose `APPROVED` or `REJECTED`; only approved pairs can be selected. Preserve administrative rows whose `response_id` is `MANUAL`.
+| Editable field | English dropdown | Spanish dropdown | Coordinator decision |
+| --- | --- | --- | --- |
+| availability.decision | PENDING, AVAILABLE, PREFERENCE, BLOCK | PENDIENTE, DISPONIBLE, PREFERENCIA, BLOQUEO | Compare the respondent's answer with the scheduling needs: AVAILABLE adds no restriction or charge, PREFERENCE adds the configured avoidance charge, and BLOCK prohibits teaching. |
+| eligibility.status | PENDING, APPROVED, REJECTED | PENDIENTE, APROBADO, RECHAZADO | Approve or reject each requested instructor–subject pair; open staffing can select only approved pairs. |
+| reception.allow_duplicate_subjects | 0, 1 | 0, 1 | Leave blank or choose 0 normally; choose 1 only for a reviewed [duplicate-subject exception](#where-to-set-allow_duplicate_subjects). |
 
-Keep generated `response_id` values unchanged. Synchronization retains decisions for an unchanged response revision; a new or edited submission resets its response-based decisions to `PENDING` and requires another review.
+1. **Check reception.** Each active instructor has a row. Generated status OK means capture checks passed, NO_RESPONSE means no current submission, and ERROR identifies problems in errors. Request a submission or correction as needed. Record coordinator notes in detail (free text).
+2. **Review availability.** Choose a final decision for every instructor, day, and period. PENDING / PENDIENTE is an introductory state, not a final availability decision.
+3. **Review eligibility.** Check the requested subject and rank, then approve or reject it. Preserve administrative rows whose response_id is MANUAL. The fixed-staffing exception for pending eligibility is described in [Reviewed intake](#reviewed-intake).
+
+Keep generated response IDs, dates, reception status/errors, answers, ranks, and experience under script control. Reception OK is a capture result, not approval of a subject or availability slot. Synchronization retains decisions for an unchanged response revision and preserves manual eligibility pairs. New or edited submissions reset their response-based decisions to PENDING / PENDIENTE; deleted or superseded responses are removed from the current review tables. Repeating setup or synchronization does not duplicate current records. Existing canonical English decisions remain readable in Spanish workflows.
+
+The displayed Spanish choices normalize to the same scheduling inputs as English, including when setupIntakeSpanish is used with template.xlsx. CSV and manual workbook input can still use the codes in the [input reference](#input-reference) and [Spanish equivalents](#appendix-spanish-input-equivalents).
 
 <a id="reviewed-intake" name="reviewed-intake"></a>
 <a id="reviewed-intake-link-2" name="reviewed-intake-link-2"></a>
@@ -485,7 +498,7 @@ An instructor who has not submitted a response may teach **only courses explicit
 
 #### Where to set `allow_duplicate_subjects`
 
-In `reception`, find the row for the instructor’s current response and set `allow_duplicate_subjects`. Forms setup places this field in column F. If the columns have been reordered, locate it by its header. For CSV input, use the same column in `reception.csv`.
+In `reception`, find the row for the instructor’s current response and use the `allow_duplicate_subjects` dropdown. Forms setup places this field in column F. If the columns have been reordered, locate it by its header. For CSV or manual input, enter the value in the same column in `reception.csv` or the workbook.
 
 | Value | Effect |
 | --- | --- |
@@ -495,9 +508,9 @@ In `reception`, find the row for the instructor’s current response and set `al
 
 ### Export the reviewed input
 
-1. **Finish the review.** In `reception`, `availability`, and `eligibility`, record all administrative decisions, address capture errors, and resolve pending reviews.
+1. **Check readiness.** Complete [Review the responses](#review-the-responses) and the [reviewed-intake requirements](#reviewed-intake).
 2. **Download the workbook.** In Google Sheets, choose **File → Download → Microsoft Excel (.xlsx)**. Keep the reviewed sheets and their current response IDs together in the same workbook.
-3. **Validate and solve.** Open the downloaded workbook in CourseGrid Studio and run validation. Once validation passes, solve the schedule and save the output to a new results directory. Check the solver status, objective value, and audit results.
+3. **Validate and solve.** Launch CourseGrid Studio, click **Excel**, select the downloaded workbook, and click **Validate**. Resolve reported input errors in the administrative spreadsheet, download again, and repeat validation. Once the status is VALIDATED, choose a **Results folder** and click **Solve**. Check the solver status, objective value, and audit results.
 
 The catalog below describes each synthetic example and its expected results.
 
@@ -521,7 +534,8 @@ The preceding sections define the input fields, objective, and questionnaire rev
 | [04-gap-on.xlsx](examples/04-gap-on.xlsx) | Trade time avoidance against gap charges | Yes |
 | [05-infeasible.xlsx](examples/05-infeasible.xlsx) | Diagnose a deliberately contradictory fixed rule | Yes |
 | [06-paired-offer.xlsx](examples/06-paired-offer.xlsx) | Compare grouped and labelled encodings | No |
-| [template.xlsx](examples/template.xlsx) | Prepare direct input or practice bilingual Forms capture | No |
+| [template.xlsx](examples/template.xlsx) | English starting workbook for direct scheduling or either questionnaire language | No |
+| [template_spanish.xlsx](examples/template_spanish.xlsx) | Spanish core worksheet names and headers with the same runnable sample offer | No |
 
 ### 01: staffing and time preferences, Excel and CSV
 
@@ -626,23 +640,19 @@ Copy [template.xlsx](examples/template.xlsx). It already contains the following 
 | courses | One row: id=INTRO, group=G1, sessions=1, duration=1, subject=S1, instructor=I1. |
 
 - **Without Forms:** this populated six-sheet workbook validates and solves directly. Fixed instructor I1 requires no eligibility sheet; without a recorded rank, its staffing cost and objective are 5, as defined in the rank reference. For open staffing, leave courses.instructor blank and add an eligibility sheet using the input-reference columns and eligible instructor–subject pairs.
-- **With Forms:** import a fresh copy of the populated workbook and follow the setup instructions above. Run setupIntake for English or setupIntakeSpanish for Spanish; setup creates reception, availability, and eligibility. Use a fresh workbook for each language trial.
-- **Submission:** respond as I1, request S1 at rank 1, and choose Available for both periods (Disponible in Spanish).
-- **Review:** synchronize, set both availability decisions to AVAILABLE, and approve the I1/S1 eligibility row. Keep the generated response IDs. Once review sheets exist, complete intake review before validating; an empty or pending review is not direct-input mode.
-- **Export:** download the reviewed spreadsheet as forms.xlsx and validate before solving.
-- **Expected result after review:** OPTIMAL, objective 0, one INTRO meeting taught by I1 in R1, audit passed. The rank-1 response removes the direct-input fallback staffing cost of 5. Either period is optimal. Both questionnaire languages produce the same administrative review values.
+- **With Forms:** follow the [shared setup, review, and export workflow](#set-up-the-questionnaire) using a fresh copy of either [template](#choose-a-template). For the trial, respond as I1, request S1 at rank 1, and choose Available for both periods (Disponible in Spanish). During review, choose AVAILABLE / DISPONIBLE for both slots and APPROVED / APROBADO for the I1/S1 pair.
+- **Expected result after review:** OPTIMAL, objective 0, one INTRO meeting taught by I1 in R1, audit passed. The rank-1 response removes the direct-input fallback staffing cost of 5. Either period is optimal. Both questionnaire languages produce equivalent normalized scheduling inputs.
+- **Live verification:** repeat the trial for English and Spanish, including Spanish setup on the English template. Synchronize twice and rerun setup: current records must not duplicate and completed decisions must remain. Use a text instructor ID such as 001 to check preservation through export. Edit a response to check that its review decisions reset, and delete it to check NO_RESPONSE. Export each equivalent reviewed offer and confirm the expected validation and scheduling result above.
 - **Test scope:** local Node tests simulate Google services; live authorization, publishing, and response collection still require Google Sheets and Forms.
 
 ```bash
 coursegrid-studio validate --input user-guide/examples/template.xlsx
 coursegrid-studio solve --input user-guide/examples/template.xlsx --output experiments/output/template-direct
-coursegrid-studio validate --input forms.xlsx
-coursegrid-studio solve --input forms.xlsx --output experiments/output/forms-reviewed
 ```
 
 ### Shared template and example regeneration
 
-- **Generated set:** the CLI creates workbooks 01–05, 01-start-csv/, and template.xlsx. **It does not generate 06-paired-offer.xlsx**; preserve that supplied workbook separately.
+- **Generated set:** the CLI creates workbooks 01–05, 01-start-csv/, template.xlsx, and template_spanish.xlsx. **It does not generate 06-paired-offer.xlsx**; preserve that supplied workbook separately.
 - **Packaging:** installers copy the whole user-guide/examples directory, including 06. Generated examples and bundled examples therefore have different coverage.
 - **Scope:** only the listed synthetic inputs belong to this distribution; there is no public 08 example. See the [experiment README](../experiments/README.md) for benchmark commands and outputs.
 
@@ -665,84 +675,19 @@ CourseGrid Studio 2.1.0 includes these report details and Clear on Linux and Win
 
 ## Appendix: Spanish input equivalents
 
-The scheduler accepts the following Spanish aliases in Excel workbooks and CSV folders. Translation is enabled by the **Spanish worksheet name or CSV filename stem**: use `dias` or `dias.csv` for Spanish headers, rather than putting `dia` under a sheet named `days`. Names and controlled values are case-sensitive; use the spellings shown, including unaccented names such as `dias` and `duracion`. English headers can remain in a Spanish-named table, but do not supply both aliases for the same column or both language versions of a table.
+Use [template_spanish.xlsx](examples/template_spanish.xlsx) for the Spanish core worksheet names and column headers. It contains the same minimal offer as the English template; sample IDs, day and room-type labels, numeric defaults, and wildcards remain unchanged. The workbook has no Excel dropdowns. For questionnaire setup and the English/Spanish review dropdown values added in Google Sheets, see [Review the responses](#review-the-responses).
 
-These aliases also apply to the Google Forms administrative spreadsheet. Controlled Spanish review values normalize under either English or Spanish table names; Spanish column aliases require a Spanish table name for desktop import.
+For optional tables, use the English names and headers in the [input reference](#input-reference). Spanish column aliases require a Spanish worksheet name (or CSV filename stem) on desktop import; controlled Spanish values work with either language's table names. Keep spelling and capitalization exact, and do not supply both language versions of a table or column.
 
-| Spanish worksheet / CSV stem | English table |
-| --- | --- |
-| `dias` | `days` |
-| `periodos` | `periods` |
-| `maestros` | `instructors` |
-| `grupos` | `groups` |
-| `salones` | `rooms` |
-| `cursos` | `courses` |
-| `materias` | `subjects` |
-| `compatibilidad` | `eligibility` |
-| `disponibilidad` | `availability` |
-| `recepcion` | `reception` |
-| `configuracion` | `settings` |
-| `bloqueos` | `blocks` |
-| `fijas` | `fixed` |
-| `preferencias` | `preferences` |
+These optional manual-input values are accepted but do not appear in the template:
 
-| Spanish column | English column |
-| --- | --- |
-| `dia` | `day` |
-| `orden` | `order` |
-| `periodo` | `period` |
-| `inicio` | `start` |
-| `fin` | `end` |
-| `nombre` | `name` |
-| `maestro` | `instructor` |
-| `max_diario`, `max_horas_dia` | `max_daily` |
-| `alumnos` | `size` |
-| `capacidad` | `capacity` |
-| `tipo` | `type` |
-| `grupo` | `group` |
-| `sesiones` | `sessions` |
-| `duracion` | `duration` |
-| `tipo_salon` | `room_type` |
-| `dias_distintos` | `distinct_days` |
-| `materia` | `subject` |
-| `consecutivas` | `consecutive` |
-| `min_horas_continuas` | `min_block` |
-| `activo` | `active` |
-| `min_semanal` | `min_weekly` |
-| `max_semanal` | `max_weekly` |
-| `disponibilidad_sin_respuesta` | `allow_no_response` |
-| `penalizacion_huecos` | `gap_penalty` |
-| `entidad` | `entity` |
-| `salon` | `room` |
-| `curso` | `course` |
-| `sesion` | `session` |
-| `penalizacion` | `penalty` |
-| `prioridad` | `rank` |
-| `experiencia` | `experience` |
-| `estado` | `status` |
-| `respuesta` | `answer` |
-| `decision` | `decision` |
-| `respuesta_id` | `response_id` |
-| `fecha` | `date` |
-| `detalle` | `detail` |
-| `autorizar_error` | `allow_duplicate_subjects` |
-| `errores` | `errors` |
-| `semestre` | `semester` |
-| `clave` | `key` |
-| `valor` | `value` |
+| Field | Supported Spanish → English equivalents | Use |
+| --- | --- | --- |
+| entity | maestro → instructor; grupo → group; curso → course; salon → room | Select the target of a block or preference rule. |
+| experience | SI → YES; NO_DECLARADA → UNDECLARED | Record experience in manual eligibility or CSV input; NO is unchanged. Use SI without an accent. |
+| key | peso_materias → subject_weight; peso_horario → time_weight; penalizacion_evitar → avoidance_penalty | Set objective weights and avoidance cost in settings. |
 
-| Field | Spanish value → English value |
-| --- | --- |
-| `entity` | `maestro` → `instructor`; `grupo` → `group`; `curso` → `course`; `salon` → `room` |
-| `status` | `APROBADO` → `APPROVED`; `RECHAZADO` → `REJECTED`; `PENDIENTE` → `PENDING`; `SIN_RESPUESTA` → `NO_RESPONSE` |
-| `experience` | `SI` → `YES`; `NO_DECLARADA` → `UNDECLARED` |
-| `decision` | `DISPONIBLE` → `AVAILABLE`; `PREFERENCIA` → `PREFERENCE`; `BLOQUEO` → `BLOCK`; `PENDIENTE` → `PENDING` |
-| `answer` | `Disponible` → `Available`; `Prefiero evitarlo` → `Prefer to avoid`; `No disponible` → `Unavailable` |
-| `key` | `peso_materias` → `subject_weight`; `peso_horario` → `time_weight`; `penalizacion_evitar` → `avoidance_penalty` |
-
-Values not listed are kept unchanged. For example, `id`, `OK`, `ERROR`, `NO`, `MANUAL`, and `global` remain as written; `SI` is the supported input alias for `YES`, not `Sí`. IDs, day labels, and room-type labels are not translated: `lunes` or `aula` can be used if all references match, but they are not automatically changed to `Mon` or `classroom`.
-
-In an `errors` JSON list, a message beginning with `Materia repetida: ` is converted to `Duplicate subject: `; other messages are unchanged. The column alias `autorizar_error` means `allow_duplicate_subjects` and authorizes only the duplicate-subject exception described in [Reviewed intake](#reviewed-intake-link-2).
+IDs and matching day/room-type labels are preserved, not translated; keep references consistent. Generated review metadata stays under script control as described in [Review the responses](#review-the-responses).
 
 ---
 
@@ -751,7 +696,3 @@ Part of the [CourseGrid Studio](https://github.com/agarciam/coursegrid-studio) p
 Developed by Andrés García.
 
 See the main repository for licensing and citation information.
-
-## Bilingual templates and review dropdowns
-
-[English template](examples/template.xlsx) · [Spanish template](examples/template_spanish.xlsx). Both are distributed with the installers. See the [Forms review guide](forms/README.md) for setup language, dropdown decisions, updates, export and live verification.
