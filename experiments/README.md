@@ -2,7 +2,7 @@
 
 [Project overview](../README.md)
 
-This README documents every experiment implemented by [run.py](run.py) and [offers.py](offers.py), the separate paired workbook experiment, output interpretation, and the boundary between demonstrations, regression tests, and paper evidence. The [user guide example catalog](../user-guide/README.md#complete-example-and-template-catalog-link-3) describes every distributed input and its expected behavior.
+This README documents every experiment implemented by [run.py](run.py) and [offers.py](offers.py), the separate paired workbook experiment, output interpretation, and the boundary between demonstrations, regression tests, and paper evidence. The [user guide example catalog](../user-guide/Tutorial.pdf#nameddest=complete-example-and-template-catalog) describes every distributed input and its expected behavior.
 
 ## Environment and version
 
