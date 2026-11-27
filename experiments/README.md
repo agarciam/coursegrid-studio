@@ -2,11 +2,11 @@
 
 [Project overview](../README.md)
 
-This README documents every experiment implemented by [run.py](run.py) and [offers.py](offers.py), the separate paired workbook experiment, output interpretation, and the boundary between demonstrations, regression tests, and paper evidence. The [user guide example catalog](../user-guide/README.md#complete-example-and-template-catalog) describes every distributed input and its expected behavior.
+This README documents every experiment implemented by [run.py](run.py) and [offers.py](offers.py), the separate paired workbook experiment, output interpretation, and the boundary between demonstrations, regression tests, and paper evidence. The [user guide example catalog](../user-guide/README.md#complete-example-and-template-catalog-link-3) describes every distributed input and its expected behavior.
 
 ## Environment and version
 
-Execute commands from the repository root after following [source/README.md](../source/README.md#development-environment). Use CourseGrid Studio **2.1.0**, 64-bit Python **3.12**, OR-Tools **9.15.6755**, and openpyxl **3.1.5**. The runner rejects a different application version. Install the pinned runtime dependencies using:
+Execute commands from the repository root after following [source/README.md](../source/README.md#development-environment-link-3). Use CourseGrid Studio **2.1.0**, 64-bit Python **3.12**, OR-Tools **9.15.6755**, and openpyxl **3.1.5**. The runner rejects a different application version. Install the pinned runtime dependencies using:
 
 ```bash
 .venv/bin/python -m pip install -c source/packaging/runtime-constraints.txt '.[test]'
@@ -86,6 +86,8 @@ Grouped encoding shares placement choices among interchangeable sessions; labell
 
 The runner raises an error if the grouped report's hypothetical labelled count differs from the labelled solve's actual placement count; if actual counts differ for a fully fixed offer; if a generated offer is INFEASIBLE or MODEL_INVALID; or if two proven-optimal encodings have different objectives. A FEASIBLE/UNKNOWN result is permitted. The runner does not demand equal timetables or equal non-certified objectives. A successful script exit therefore does not mean that every comparison proved optimality.
 
+
+<a name="experiment-c-the-distributed-paired-offer"></a>
 
 ## Experiment C: the distributed paired offer
 

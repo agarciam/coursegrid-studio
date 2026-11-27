@@ -3,6 +3,11 @@
 [Project overview](../README.md)
 
 
+
+<a name="development-environment"></a>
+<a name="development-environment-link-2"></a>
+<a name="development-environment-link-3"></a>
+
 ## Development environment
 
 Run commands from the repository root. Use 64-bit Python 3.12.
@@ -74,6 +79,9 @@ On a dedicated Windows x64 test machine, run the following in PowerShell with ad
 ```
 
 
+
+<a name="regression-experiments-and-coverage"></a>
+
 ## Regression experiments and coverage
 
 The [user guide catalog](../user-guide/README.md#complete-example-and-template-catalog) describes all distributed examples and shared template. The [experiment README](../experiments/README.md) documents teaching-only, one-seed, full-factorial, longer-limit, and standalone paired comparisons. The following regression variants are constructed in tests rather than distributed as additional workbooks:
@@ -97,7 +105,7 @@ Execute `python -m pytest` and `node --test user-guide/forms/tests/intake.test.c
 
 ## Release 2.1.0
 
-The first release uses application version 2.1.0 for the Python package, Linux installer, Windows installer, and citation. Both installers are built from the same source. See the [release details](../distribution/README.md#release-210) for features and downloads.
+The first release uses application version 2.1.0 for the Python package, Linux installer, Windows installer, and citation. Both installers are built from the same source. See the [release details](../distribution/README.md#release-210-link-2) for features and downloads.
 
 Deliverables are stored in distribution/ with matching SHA256SUMS. Synthetic example generation is available through the CLI examples command. The desktop provides Validate, Diagnose, Solve, Cancel, Open result, and Clear, with detailed result reporting. The [user guide](../user-guide/README.md) describes the interface and input formats.
 
