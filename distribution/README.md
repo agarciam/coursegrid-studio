@@ -22,12 +22,12 @@ CourseGrid Studio 2.1.0 is the first release for Windows x64 and Ubuntu/Debian a
 - Desktop and CLI operations for Validate, Diagnose, and Solve.
 - Objective and audit status, bounds, costs, weights, idle periods, model size, and timings.
 - A Clear control for the displayed log, preserving input files and saved results.
-- Excel and CSV inputs, synthetic examples, and one editable template containing a runnable minimal case.
+- Excel and CSV inputs, synthetic examples, and two editable templates containing a runnable minimal case.
 - English and Spanish Google Forms intake scripts and administrative review.
 - Audited Excel, CSV, and HTML timetable exports.
 - Documented teaching cases and grouped/labelled encoding experiments.
 
-Both installers bundle the shared template.xlsx for direct scheduling or bilingual Forms intake; Forms setup creates the review sheets automatically. The separate legacy intake/template workbooks are no longer bundled.
+Both installers bundle template.xlsx and template_spanish.xlsx for direct scheduling or bilingual Forms intake; Forms setup creates the review sheets automatically. The separate legacy intake/template workbooks are no longer bundled.
 
 Both installers and their matching SHA256SUMS are in this directory. Application version 2.1.0 is shared by the source, Python package, citation, and installers.
 
@@ -42,3 +42,7 @@ Part of the [CourseGrid Studio](https://github.com/agarciam/coursegrid-studio) p
 Developed by Andrés García.
 
 See the main repository for licensing and citation information.
+
+## Bilingual templates and review dropdowns
+
+[English template](../user-guide/examples/template.xlsx) · [Spanish template](../user-guide/examples/template_spanish.xlsx). Both are distributed with the installers. See the [Forms review guide](../user-guide/forms/README.md) for setup language, dropdown decisions, updates, export and live verification.

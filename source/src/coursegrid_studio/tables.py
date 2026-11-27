@@ -57,7 +57,7 @@ def _rows(table, source_rows, *, localized):
         values = [cell_text(value) for value in row]
         require(not any(values[len(header):]), f"{table}, row {number}: a value has no column header.")
         record = {key: "" for key in known}
-        record.update({field: translate(field, value) if localized else value
+        record.update({field: translate(field, value)
                        for field, value in zip(header, values) if field in known})
         if any(record.values()):
             for key in required:

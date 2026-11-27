@@ -219,3 +219,42 @@ def test_shared_template_supports_direct_and_reviewed_input(tmp_path, grouped):
     open_staffing = run(workbook(tmp_path, 'open', tables), tmp_path / 'open-result', options=options)
     assert (open_staffing['status'], open_staffing['objective'], open_staffing['audit']) == (
         'OPTIMAL', 0, 'passed')
+
+
+def test_spanish_templates_and_mixed_header_review(tmp_path):
+    from coursegrid_studio.examples import template, write_spanish_template
+    from coursegrid_studio.localized import VALUES
+    from openpyxl import load_workbook
+    spanish = tmp_path / 'spanish.xlsx'
+    write_spanish_template(spanish)
+    english = workbook(tmp_path, 'english', template())
+    assert read_tables(spanish)[0] == read_tables(english)[0]
+    assert run(spanish, tmp_path / 'es')['objective'] == run(english, tmp_path / 'en')['objective']
+    # Spanish dropdown values must normalize even on the original English template.
+    data = teaching_cases()['04-gap-on']
+    data['instructors'][0]['id'] = '001'
+    for rows in data.values():
+        for row in rows:
+            if row.get('instructor') == 'I1':
+                row['instructor'] = '001'
+    canonical = workbook(tmp_path, 'review-en', data)
+    for rows in data.values():
+        for row in rows:
+            for field, value in list(row.items()):
+                reverse = {v: k for k, v in VALUES.get(field, {}).items()}
+                row[field] = reverse.get(value, value)
+    localized = workbook(tmp_path, 'review-es', data)
+    assert read_tables(canonical)[0] == read_tables(localized)[0]
+    assert '001' in prepare(read_tables(localized)[0]).instructors
+    first = run(canonical, tmp_path / 'review-en-result')
+    second = run(localized, tmp_path / 'review-es-result')
+    assert (first['status'], first['objective']) == (second['status'], second['objective'])
+
+
+def test_apps_script_localization_matches_importer():
+    import json
+    import re
+    from coursegrid_studio.localized import COMMON, TABLES, VALUES
+    script = (Path(__file__).resolve().parents[2] / 'user-guide/forms/Intake.gs').read_text()
+    for name, expected in [('TABLE_ALIASES', TABLES), ('FIELD_ALIASES', COMMON), ('VALUE_ALIASES', VALUES)]:
+        assert json.loads(re.search(r'const ' + name + r' = (.*);', script)[1]) == expected

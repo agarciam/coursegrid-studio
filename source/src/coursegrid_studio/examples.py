@@ -115,3 +115,20 @@ def generate_examples(destination):
             write_inputs(stage / f"{name}.xlsx", tables)
         write_inputs(stage / "01-start-csv", _start())
         write_inputs(stage / "template.xlsx", template())
+        write_spanish_template(stage / "template_spanish.xlsx")
+
+
+def write_spanish_template(path):
+    """Generate translated labels without changing user identifiers."""
+    from .localized import TABLES, COMMON, VALUES
+    from .outputs import write_book
+    from .tables import headers
+    names = {value: key for key, value in TABLES.items()}
+    fields = {value: key for key, value in COMMON.items()}
+    values = {field: {value: key for key, value in mapping.items()}
+              for field, mapping in VALUES.items()}
+    write_book(path, {names[name]: (
+        [fields.get(field, field) for field in headers(name)],
+        [{fields.get(field, field): values.get(field, {}).get(value, value)
+          for field, value in row.items()} for row in rows])
+        for name, rows in template().items()})

@@ -10,7 +10,7 @@ function readReviewTables_(workbook) {
   const initialize = [];
   // Validate populated sheets before creating anything; never repair by overwriting data.
   for (const [name, fields] of Object.entries(REVIEW_COLUMNS)) {
-    const sheet = workbook.getSheetByName(name);
+    const sheet = sheet_(workbook, name);
     if (!sheet || sheet.getLastRow() === 0) {
       initialize.push({name, fields, sheet});
       continue;
@@ -153,7 +153,7 @@ function reviewedRows_(latest, roster, tables) {
   return data;
 }
 
-function writeReviews_(workbook, tables, data) {
+function writeReviews_(workbook, tables, data, language = 'en') {
   const requests = [];
   for (const [name, table] of Object.entries(tables)) {
     const {sheet, columns} = table;
@@ -166,7 +166,7 @@ function writeReviews_(workbook, tables, data) {
       range: {sheetId, startRowIndex: 1, endRowIndex, startColumnIndex: 0, endColumnIndex: columns.length},
       fields: 'userEnteredValue',
       rows: data[name].map(row => ({values: columns.map(column =>
-        row[column] === '' || row[column] == null ? {} : {userEnteredValue: {stringValue: String(row[column])}}
+        row[column] === '' || row[column] == null ? {} : {userEnteredValue: {stringValue: String(displayReview_(name, column, row[column], language))}}
       )})),
     }});
   }
@@ -188,10 +188,41 @@ function syncResponses() {
     assertGrids_(form, state);
     const latest = latestSubmissions_(form.getResponses(), state, catalog);
     const data = reviewedRows_(latest, catalog.instructors, tables);
-    writeReviews_(workbook, tables, data);
+    writeReviews_(workbook, tables, data, state.language || 'en');
+    applyReviewDropdowns_(workbook, tables, state.language || 'en');
     const message = 'Current instructor responses: ' + latest.size + ' of ' + catalog.instructors.length + '.';
     workbook.toast(message, 'CourseGrid Studio');
     console.log(message);
     return message;
   });
+}
+
+// Reception status, response revisions and respondent metadata remain generated.
+const REVIEW_CHOICES = {
+  reception: {allow_duplicate_subjects: ['0', '1']},
+  availability: {decision: ['PENDING', 'AVAILABLE', 'PREFERENCE', 'BLOCK']},
+  eligibility: {status: ['PENDING', 'APPROVED', 'REJECTED']},
+};
+function displayReview_(name, field, value, language) {
+  if (language !== 'es' || !REVIEW_CHOICES[name][field]) return value;
+  const alias = Object.entries(VALUE_ALIASES[field] || {}).find(([, canonical]) => canonical === value);
+  return alias ? alias[0] : value;
+}
+function applyReviewDropdowns_(workbook, tables, language) {
+  const requests = [];
+  for (const [name, fields] of Object.entries(REVIEW_CHOICES)) {
+    const {sheet, columns} = tables[name];
+    for (const [field, choices] of Object.entries(fields)) {
+      const column = columns.indexOf(field);
+      if (column < 0) continue;
+      requests.push({setDataValidation: {
+        range: {sheetId: sheet.getSheetId(), startRowIndex: 1,
+          startColumnIndex: column, endColumnIndex: column + 1},
+        rule: {condition: {type: 'ONE_OF_LIST', values: choices.map(value =>
+          ({userEnteredValue: displayReview_(name, field, value, language)}))},
+          strict: false, showCustomUi: true},
+      }});
+    }
+  }
+  if (requests.length) Sheets.Spreadsheets.batchUpdate({requests}, workbook.getId());
 }

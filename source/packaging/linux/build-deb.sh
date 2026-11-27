@@ -60,6 +60,7 @@ install -d "$package/DEBIAN" "$package/usr/bin" "$package/usr/lib" \
     "$package/usr/share/applications" "$assets/licenses" "$docs"
 mv "$work/frozen/CourseGridStudio" "$payload"
 install -m 0644 "$recipe/coursegrid-studio.desktop" "$package/usr/share/applications/"
+cp -r "$repo/user-guide" "$docs/user-guide"
 install -m 0644 "$repo/LICENSE" "$docs/copyright"
 install -m 0644 /usr/share/doc/libpython3.12-stdlib/copyright "$assets/licenses/CPython.txt"
 install -m 0644 /usr/share/doc/libtcl8.6/copyright "$assets/licenses/Tcl.txt"

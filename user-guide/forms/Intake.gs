@@ -1,3 +1,14 @@
+// Mirrors coursegrid_studio.localized; parity is covered by regression tests.
+const TABLE_ALIASES = {"dias": "days", "periodos": "periods", "maestros": "instructors", "grupos": "groups", "salones": "rooms", "cursos": "courses", "materias": "subjects", "compatibilidad": "eligibility", "disponibilidad": "availability", "recepcion": "reception", "configuracion": "settings", "bloqueos": "blocks", "fijas": "fixed", "preferencias": "preferences"};
+const FIELD_ALIASES = {"dia": "day", "orden": "order", "periodo": "period", "inicio": "start", "fin": "end", "nombre": "name", "maestro": "instructor", "max_diario": "max_daily", "alumnos": "size", "capacidad": "capacity", "tipo": "type", "grupo": "group", "sesiones": "sessions", "duracion": "duration", "tipo_salon": "room_type", "dias_distintos": "distinct_days", "materia": "subject", "max_horas_dia": "max_daily", "consecutivas": "consecutive", "min_horas_continuas": "min_block", "activo": "active", "min_semanal": "min_weekly", "max_semanal": "max_weekly", "disponibilidad_sin_respuesta": "allow_no_response", "penalizacion_huecos": "gap_penalty", "entidad": "entity", "salon": "room", "curso": "course", "sesion": "session", "penalizacion": "penalty", "prioridad": "rank", "experiencia": "experience", "estado": "status", "respuesta": "answer", "decision": "decision", "respuesta_id": "response_id", "fecha": "date", "detalle": "detail", "autorizar_error": "allow_duplicate_subjects", "errores": "errors", "semestre": "semester", "clave": "key", "valor": "value"};
+const VALUE_ALIASES = {"entity": {"maestro": "instructor", "grupo": "group", "curso": "course", "salon": "room"}, "status": {"APROBADO": "APPROVED", "RECHAZADO": "REJECTED", "PENDIENTE": "PENDING", "SIN_RESPUESTA": "NO_RESPONSE"}, "experience": {"SI": "YES", "NO_DECLARADA": "UNDECLARED"}, "decision": {"DISPONIBLE": "AVAILABLE", "PREFERENCIA": "PREFERENCE", "BLOQUEO": "BLOCK", "PENDIENTE": "PENDING"}, "answer": {"Disponible": "Available", "Prefiero evitarlo": "Prefer to avoid", "No disponible": "Unavailable"}, "key": {"peso_materias": "subject_weight", "peso_horario": "time_weight", "penalizacion_evitar": "avoidance_penalty"}};
+function reviewValue_(field, value) { return (VALUE_ALIASES[field] || {})[value] || value; }
+function sheet_(workbook, name) {
+  const names = [name, ...Object.keys(TABLE_ALIASES).filter(key => TABLE_ALIASES[key] === name)];
+  const found = names.map(key => workbook.getSheetByName(key)).filter(Boolean);
+  if (found.length > 1) throw new Error("Duplicate worksheet for " + name);
+  return found[0] || null;
+}
 /** Create a form bound to the administrative workbook and expose its controls. */
 const INTAKE_PROPERTY = 'COURSEGRID_STUDIO_INTAKE';
 const FORM_ANSWERS = ['Available', 'Prefer to avoid', 'Unavailable'];
@@ -69,16 +80,16 @@ function withIntakeLock_(operation) {
 }
 
 function table_(workbook, name, required) {
-  const sheet = workbook.getSheetByName(name);
+  const sheet = sheet_(workbook, name);
   if (!sheet) throw new Error('Missing worksheet ' + name + '.');
   const [headerRow, ...body] = sheet.getDataRange().getDisplayValues();
-  const columns = headerRow.map(value => value.trim());
+  const columns = headerRow.map(value => FIELD_ALIASES[value.trim()] || value.trim());
   if (columns.some(column => !column) || new Set(columns).size !== columns.length ||
       required.some(column => !columns.includes(column))) {
     throw new Error('Check the column names on ' + name + '. Expected ' + required.join(', ') + '.');
   }
   const rows = body
-    .map(values => Object.fromEntries(columns.map((column, index) => [column, values[index].trim()])))
+    .map(values => Object.fromEntries(columns.map((column, index) => [column, reviewValue_(column, values[index].trim())])))
     .filter(row => Object.values(row).some(Boolean));
   return {sheet, columns, rows};
 }
@@ -115,7 +126,7 @@ function scheduleCatalog_(workbook) {
   }
   const active = roster.filter(row => row.active !== '0');
   const instructors = uniqueValues_(active.map(row => row.id), 'active instructors');
-  const subjectRows = workbook.getSheetByName('subjects')
+  const subjectRows = sheet_(workbook, 'subjects')
     ? table_(workbook, 'subjects', ['id']).rows
     : [...new Set(table_(workbook, 'courses', ['id']).rows.map(row => row.subject || row.id))].map(id => ({id}));
   const subjects = uniqueValues_(subjectRows.map(row => row.id), 'subjects');
@@ -212,7 +223,7 @@ function configureIntake_(language) {
   return withIntakeLock_(() => {
     const workbook = activeWorkbook_();
     const catalog = scheduleCatalog_(workbook);
-    readReviewTables_(workbook);
+    const reviewTables = readReviewTables_(workbook);
     let state = readIntake_(workbook);
     const text = FORM_TEXT[language];
     const calendar = {days: catalog.days, periods: catalog.periods};
@@ -242,11 +253,20 @@ function configureIntake_(language) {
       state.calendar = calendar;
       state.questions = makeQuestions_(form, catalog, text);
     }
-    if (form.getDestinationId() !== workbook.getId()) {
+    // Both destination getters can throw before a response destination exists.
+    let destinationId = null;
+    try {
+      destinationId = form.getDestinationId();
+    } catch (error) {
+      // Try binding directly; authorization/linking errors must still propagate below.
+      console.log('Response destination could not be read; linking to the administrative workbook.');
+    }
+    if (destinationId !== workbook.getId()) {
       form.setDestination(FormApp.DestinationType.SPREADSHEET, workbook.getId());
     }
     state.language = language;
     saveIntake_(state);
+    applyReviewDropdowns_(workbook, reviewTables, language);
     const links = links_(form);
     console.log(links);
     return links;

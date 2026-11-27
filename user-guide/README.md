@@ -228,7 +228,7 @@ Generate examples without supplying an input workbook:
 coursegrid-studio examples generated-examples
 ```
 
-The destination must not already exist. It contains examples 01–05, the first example as CSV tables, and one template.xlsx populated with a minimal synthetic case. The template validates and solves without edits; Forms setup adds its review sheets automatically. The supplied paired workbook 06 is not generated. See the [example and template catalog](#complete-example-and-template-catalog) for contents and expected outcomes.
+The destination must not already exist. It contains examples 01–05, the first example as CSV tables, and template.xlsx and template_spanish.xlsx populated with a minimal synthetic case. The template validates and solves without edits; Forms setup adds its review sheets automatically. The supplied paired workbook 06 is not generated. See the [example and template catalog](#complete-example-and-template-catalog) for contents and expected outcomes.
 
 Validate, diagnose, optimize, or stop at the first feasible timetable:
 
@@ -271,9 +271,17 @@ Copy [template.xlsx](examples/template.xlsx) to prepare a new offer. See the [in
 
 ## Input reference
 
-Use one Excel workbook with named sheets or one folder with a comma-separated UTF-8 file per table, for example `courses.csv`. Copy [the editable template](examples/template.xlsx) or start from [the first example](examples/01-start.xlsx). Keep identifiers consistent across tables. Enter identifiers and ranges as text in Excel, especially IDs with leading zeroes and period ranges like `2-4`. Column order is flexible. Names are optional display labels and default to their IDs.
+Start with a copy of the [editable template](examples/template.xlsx) or the [first example](examples/01-start.xlsx). CourseGrid Studio accepts two input formats:
 
-The scheduler also accepts reviewed Spanish workbooks. A reference such as `1234.0` is resolved to instructor ID `1234` only when `1234.0` has no exact catalog match and `1234` is in the instructor catalog. The [Google Forms guide](#create-a-google-form-for-instructor-intake-link-3) explains how to export the reviewed workbook.
+- **Excel workbook.** Use one worksheet per table and give each worksheet the corresponding table name, such as `courses`.
+- **CSV folder.** Save each table as a comma-separated UTF-8 file named after the table, such as `courses.csv`. Keep all files in the same folder.
+
+Use the same ID for an item wherever it appears. In Excel, format cells containing IDs or period ranges as **Text** before entering values. This preserves leading zeros in IDs such as `001` and prevents Excel from converting ranges such as `2-4` into dates.
+
+Columns can appear in any order. Display names are optional. If a name is blank, CourseGrid Studio displays the ID.
+
+For supported Spanish worksheet names, column headers, and values, see [Appendix: Spanish input equivalents](#appendix-spanish-input-equivalents).
+
 
 ### How the tables describe a teaching offer
 
@@ -354,7 +362,7 @@ The English and Spanish questionnaires both offer **up to five subject choices**
 - **Duration matters:** a penalty of 2 on every Wednesday period costs 4 for a duration-two Wednesday meeting. The cost is charged per occupied period, unlike the rank cost charged per course assignment.
 - **Reviewed avoidance:** a PREFERENCE decision in availability adds avoidance_penalty (default 3) for that instructor/day/period. AVAILABLE adds no charge, and BLOCK prohibits teaching there.
 - **Gap:** an instructor's unoccupied numbered period between their first and last meetings on the same day. Empty periods before the first or after the last meeting do not count. A blocked period still counts if it lies between meetings; an unnumbered clock break is not an extra period.
-- **Gap penalty:** instructors.gap_penalty is the cost per such idle period, default 0. Zero permits cost-free gaps without hiding their count. This cost is separate from time_weight.
+- **Gap penalty:** instructors.gap_penalty is the cost per such idle period, default 0. Zero permits cost-free gaps without hiding their count.
 - **Gap tradeoff:** moving a meeting to a less-preferred time can remove gaps. The solver compares the resulting avoidance cost with the saved gap charge, subject to every hard rule.
 
 The minimization objective is:
@@ -374,30 +382,11 @@ Here subject_cost sums rank penalties once per assigned course, time_cost sums e
 - Keep headers on optional empty sheets. Do not add an empty subjects catalog unless you will populate it: once supplied, it must contain the subjects used in courses and eligibility.
 - Empty reception/availability sheets are different: their presence enables reviewed intake, so missing responses and unresolved decisions can prevent validation. Use the shared template without adding review sheets when questionnaire review is not intended.
 
-### Optional reviewed intake
-
-For direct scheduling, enter approvals in `eligibility` and rules in `blocks` and `preferences`. The presence of `availability` or `reception` enables reviewed intake.
-
-- In `reception`, use `instructor`, `status`, `response_id`, and optionally `date` and `detail`. An active instructor needs an `OK` current response and one reviewed availability row per day and period. When the response ID changes, review the corresponding rows again.
-- In `availability`, use `instructor`, `day`, `period`, `decision`, `response_id` and optionally `answer`. `AVAILABLE` adds no rule, `PREFERENCE` charges `avoidance_penalty` and `BLOCK` forbids the slot. Use decisions for administrative review. The captured answer is metadata.
-- In `eligibility`, use the same response ID or `MANUAL` for an administrative pair. Resolve pending decisions for open staffing. If someone is fixed to a course, the explicit course assignment authorizes that pairing and the loads, availability and placement rules still apply.
-- Set `allow_no_response=1` in the instructor's row of `instructors` only when that instructor has a fixed course, no availability rows, and either no reception row or `NO_RESPONSE` with a blank response ID. That instructor can teach only explicitly assigned courses in that run.
-
-#### Where to specify allow_duplicate_subjects
-
-Set `allow_duplicate_subjects` to **`1` in the `reception` sheet, on the row of the instructor whose current response is being reviewed**. In the reception sheet created by Forms setup this is column F; identify it by its header because column order is flexible. For CSV input, use the same column in `reception.csv`. This is a workbook review field, not a CLI option or a setting in `settings` or `instructors`.
-
-- Synchronize responses first, then review the duplicate subject request and the retained highest-ranked choice.
-- Keep `status=ERROR` and the actual current `response_id` on that reception row. Set `allow_duplicate_subjects=1` only after accepting this specific duplicate-subject error; blank or `0` does not authorize it.
-- The `errors` cell must contain a nonempty JSON list consisting only of duplicate-subject messages, for example `["Duplicate subject: S1"]` when the repeated subject is S1. Preserve the captured error details; do not remove other errors merely to enable the exception.
-- Complete the matching availability and eligibility reviews as usual. The exception does not waive other validation or scheduling rules.
-- A different response revision requires a fresh review. Other capture errors require a corrected submission. The summary records any accepted duplicate-subject exception.
-
-<a id="create-a-google-form-for-instructor-intake-link-3" name="create-a-google-form-for-instructor-intake-link-3"></a>
+<a id="create-a-google-form-for-instructor-intake" name="create-a-google-form-for-instructor-intake"></a>
 
 ## Create a Google Form for instructor intake
 
-The intake scripts create a linked Google Form in English or Spanish. The administrative menu, worksheet headers and review codes use English in both cases. Download the reviewed workbook as an Excel file for CourseGrid Studio. The [input reference](#input-reference-link-2) defines the scheduler fields and status codes.
+The intake scripts create a linked Google Form in English or Spanish. The administrative menu uses English. Either template’s worksheet names and headers are supported; review dropdown labels follow the setup language. Download the reviewed workbook as an Excel file for CourseGrid Studio. The [input reference](#input-reference-link-2) defines the scheduler fields and status codes.
 
 ### Administrative workbook and worksheet requirements
 
@@ -405,7 +394,7 @@ The administrative spreadsheet is the **native Google Sheets document containing
 
 Use [template.xlsx](examples/template.xlsx) for both direct scheduling input and Forms intake. It is ready to validate, solve, or import into Google Sheets. The questionnaire trial below describes its synthetic data; replace those rows with your own before setting up a real offer.
 
-Keep administrative sheet names and headers **in English**, even for a Spanish questionnaire: Apps Script uses exact names. Spanish input aliases supported by the optimizer are a separate feature.
+Use [template.xlsx](examples/template.xlsx) for English or [template_spanish.xlsx](examples/template_spanish.xlsx) for Spanish. Either template works with either setup function. Keep supported names and headers; the scripts recognize the same Spanish aliases as the importer. See the [review dropdown reference](forms/README.md) for both languages.
 
 For the complete capture-to-scheduling workflow, retain these worksheet groups:
 
@@ -427,44 +416,23 @@ The review sheets require these complete header sets for Apps Script, even thoug
 | availability | instructor, day, period, decision, response_id, answer |
 | eligibility | instructor, subject, rank, status, experience, response_id |
 
+<a id="set-up-the-questionnaire" name="set-up-the-questionnaire"></a>
+
 ### Set up the questionnaire
 
 | Step | Where | Action |
 | --- | --- | --- |
 | 1. Import | New blank Google Sheets document → File → Import → Upload | Select template.xlsx. Choose Replace spreadsheet **only in this blank document** and import all tabs. If opening an Excel file directly from Drive, use File → Save as Google Sheets instead. |
 | 2. Check data | Administrative spreadsheet | Check the sheet names and headers above. For a new offer, replace the synthetic rows in the six core tables with your data. Keep IDs consistent and period times in HH:MM format. |
-| 3. Add scripts | Same spreadsheet → Extensions → Apps Script → Editor | Create script files named Intake and Review, then paste the contents of [Intake.gs](forms/Intake.gs) and [Review.gs](forms/Review.gs). The editor supplies the .gs extension. Replace existing contents rather than creating duplicate functions. |
-| 4. Configure | Apps Script editor | Apply the settings in the next table and save the project. No configuration-file upload or manual manifest editing is needed. |
-| 5. Create form | Apps Script function selector | Select setupIntakeSpanish, click Run, and authorize the requested Forms/Sheets access. For English, select setupIntake. Do not use onOpen as the setup function. |
+| 3. Add scripts | Same spreadsheet → Extensions → Apps Script → Editor  | Name the project: CourseGrid Studio. Create two script files named Intake and Review, then paste the contents of [Intake.gs](forms/Intake.gs) and [Review.gs](forms/Review.gs). The editor supplies the .gs extension. Replace existing contents rather than creating duplicate functions. |
+| 4. Enable Sheets service | Apps Script editor → Editor → Services → + (Add a service) | Select Google Sheets API / Sheets API, version v4, identifier Sheets, and click Add. Skip if already listed. Sync responses needs this service to write the review sheets together; the setup functions do not enable it. |
+| 5. Create form | Apps Script function selector | Return to Intake and select `setupIntake`. For Spanish, select `setupIntakeSpanish`. Click **Run** and authorize the requested access to Google Forms and Google Sheets. Do not use `onOpen` as the setup function. |
 | 6. Publish | Form edit link in the execution log | Check respondent access, publish the form, and open its respondent link. Reopen the administrative spreadsheet to see CourseGrid Studio → Show form links. |
 | 7. Test and review | Respondent form, then administrative spreadsheet | Submit a trial response. Choose CourseGrid Studio → Sync responses, then review reception, availability, and eligibility. The questionnaire trial below supplies the values. |
 | 8. Export | Google Sheets → File → Download → Microsoft Excel (.xlsx) | After completing review, download the workbook and use Validate, then Solve in CourseGrid Studio. |
 
-Configure the project **directly in the Apps Script editor**:
+References: [Excel import/conversion](https://support.google.com/docs/answer/9331167?hl=en), [Sheets service setup](https://developers.google.com/apps-script/guides/services/advanced), [authorization](https://developers.google.com/apps-script/guides/services/authorization), and [automatic onOpen menu](https://developers.google.com/apps-script/guides/triggers#onopene).
 
-| Setting | Where | Required value/action |
-| --- | --- | --- |
-| JavaScript runtime | Project Settings → Enable Chrome V8 runtime | Enable V8 if the checkbox is shown; new projects normally use it already. |
-| Script time zone | Project Settings → Time zone | Select America/Tijuana (Tijuana). |
-| Advanced Sheets service | Editor → Services → + (Add a service) | Select Google Sheets API / Sheets API, version v4, identifier Sheets, and click Add. If already listed, retain it rather than adding another entry. |
-| Cloud API, default project | No additional Cloud configuration | Adding the Sheets service enables its API automatically for the default Apps Script Cloud project. |
-| Cloud API, standard project only | Linked Google Cloud project → APIs & Services → Library | Enable Google Sheets API manually if you have chosen a standard Cloud project. Switching Cloud projects is not required for normal setup. |
-
-The scripts must be bound to the administrative spreadsheet, not a standalone project or only a response tab. Use a fresh workbook if a form is already configured in another language or with another calendar; repeating setup in the same language reuses the linked form. Google maintains the raw response tab automatically; it is separate from reception.
-
-References: [Excel import/conversion](https://support.google.com/docs/answer/9331167?hl=en), [V8 settings](https://developers.google.com/apps-script/guides/v8-runtime), [time zone settings](https://developers.google.com/apps-script/guides/projects#set_the_time_zone_for_a_project), and [advanced service setup](https://developers.google.com/apps-script/guides/services/advanced).
-
-### Automatic review-sheet creation
-
-| Existing state | Setup/synchronization behavior |
-| --- | --- |
-| reception, availability, or eligibility missing | Creates the missing sheet and its required headers. |
-| Review sheet completely empty | Initializes its required headers. |
-| Review sheet populated with valid headers | Setup preserves its rows; synchronization applies the response-revision rules below. |
-| Populated sheet with invalid/extra headers | Stops for correction instead of overwriting data. |
-| Core teaching-offer sheet missing or incomplete | Requires correction; setup does not generate teaching-offer data. |
-
-Creating a sheet restores its structure, not deleted manual entries or review decisions. If Missing worksheet reception persists, verify the bound workbook, replace Review.gs with the repository copy, save, and rerun setup in the chosen language. The minimal template intentionally omits the review sheets; current scripts create them.
 
 ### Questions generated by the script
 
@@ -486,35 +454,52 @@ Run the setup function for the linked form's language again to refresh instructo
 
 ### Review the responses
 
-**Sync responses** selects the most recent submission for each active instructor. It stores a response revision consisting of the Forms response ID and a hash of the submission time and answers. This identifies a particular set of responses even when an instructor edits a submission. Synchronization keeps decisions for an unchanged revision and marks response-based decisions **PENDING** for a changed revision. The three staged sheets are written in one Sheets API batch update. The script uses a lock to keep synchronization runs from overlapping. Complete manual edits between synchronization runs. [Sheets batch update](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate)
+After **CourseGrid Studio → Sync responses**, as described in [Set up the questionnaire](#set-up-the-questionnaire), review the administrative spreadsheet in this order. Make manual edits between synchronization runs.
 
-| Sheet | What to check or enter |
+1. **Check `reception`.** Each active instructor has a row. A status of `OK` means the submission passed capture checks; `NO_RESPONSE` means no current submission; `ERROR` identifies problems in `errors`. Request a submission or correction as needed. For a duplicate-subject exception, use [allow_duplicate_subjects](#where-to-set-allow_duplicate_subjects); for a permitted missing response, see [Reviewed intake](#reviewed-intake). Record coordinator notes in `detail`.
+2. **Review `availability`.** For each instructor, day, and period, compare `answer` with `decision`. Use the dropdown to choose `AVAILABLE` (no restriction or charge), `PREFERENCE` (an avoidance charge), or `BLOCK` (teaching prohibited).
+3. **Review `eligibility`.** Check each instructor–subject pair and its `rank`. For open staffing, use the dropdown to choose `APPROVED` or `REJECTED`; only approved pairs can be selected. Preserve administrative rows whose `response_id` is `MANUAL`.
+
+Keep generated `response_id` values unchanged. Synchronization retains decisions for an unchanged response revision; a new or edited submission resets its response-based decisions to `PENDING` and requires another review.
+
+<a id="reviewed-intake" name="reviewed-intake"></a>
+<a id="reviewed-intake-link-2" name="reviewed-intake-link-2"></a>
+
+#### Reviewed intake
+
+The presence of `reception` or `availability` enables reviewed intake. It is ready for scheduling when:
+
+- Every active instructor has a current `OK` response, an authorized [duplicate-subject exception](#where-to-set-allow_duplicate_subjects-link-2), or the no-response exception below.
+- For each instructor with a current response, `availability` covers every day and period with a final decision and the matching `response_id`.
+- Each `eligibility` row uses the current `response_id` or `MANUAL`. Courses with open staffing have at least one approved active instructor with a current response. A `PENDING` eligibility status is allowed only for a pair explicitly fixed in `courses`; fixed staffing remains subject to availability, load, and placement rules.
+
+An instructor who has not submitted a response may teach **only courses explicitly assigned to them**. To use this exception, all four conditions must hold:
+
+- Set `allow_no_response` to `1` on the instructor’s row in `instructors`.
+- Explicitly assign at least one course to the instructor.
+- Leave `availability` free of rows for that instructor.
+- In `reception`, either omit the instructor’s row or set its status to `NO_RESPONSE` and leave `response_id` blank.
+
+<a id="where-to-set-allow_duplicate_subjects" name="where-to-set-allow_duplicate_subjects"></a>
+<a id="where-to-set-allow_duplicate_subjects-link-2" name="where-to-set-allow_duplicate_subjects-link-2"></a>
+
+#### Where to set `allow_duplicate_subjects`
+
+In `reception`, find the row for the instructor’s current response and set `allow_duplicate_subjects`. Forms setup places this field in column F. If the columns have been reordered, locate it by its header. For CSV input, use the same column in `reception.csv`.
+
+| Value | Effect |
 | --- | --- |
-| `reception` | One row per active instructor. `OK` denotes a structurally valid submission. `NO_RESPONSE` denotes an instructor without a current response. `ERROR` gives the invalid fields in `errors`. Use `detail` for a review note linked to that response. |
-| `availability` | One row per instructor, day and period. The raw `answer` is shown next to the administrative `decision`. Resolve `PENDING` to `AVAILABLE` for no additional rule, `PREFERENCE` for an avoidance charge or `BLOCK` for a mandatory prohibition. A block excludes any meeting occupying the period. |
-| `eligibility` | One row per instructor–subject pair. Review `rank` and set the status to `APPROVED` or `REJECTED`. Approved pairs are eligible for automatic staffing. A row whose `response_id` is `MANUAL` is an administrative entry and takes precedence for that pair. |
+| Blank or `0` | Duplicate subject requests remain capture errors. |
+| `1` | Accept the response if duplicate subject requests are its only capture errors. For each repeated subject, keep the first occurrence, which has the highest priority. |
 
-Before export, confirm that reviewed rows refer to the current response revision. Apply the no-response and duplicate-subject exceptions only under the conditions defined in Optional reviewed intake; synchronization does not authorize those exceptions automatically.
 
 ### Export the reviewed input
 
-1. Complete administrative decisions in reception, availability, and eligibility; correct capture errors and resolve pending reviews before export.
-2. Choose File → Download → Microsoft Excel (.xlsx) in Google Sheets. Keep the reviewed sheets and current response IDs together in the downloaded workbook.
-3. Open that workbook in CourseGrid Studio, validate it, then solve into a new results directory. Use the result fields described earlier to inspect status, objective, and audit.
+1. **Finish the review.** In `reception`, `availability`, and `eligibility`, record all administrative decisions, address capture errors, and resolve pending reviews.
+2. **Download the workbook.** In Google Sheets, choose **File → Download → Microsoft Excel (.xlsx)**. Keep the reviewed sheets and their current response IDs together in the same workbook.
+3. **Validate and solve.** Open the downloaded workbook in CourseGrid Studio and run validation. Once validation passes, solve the schedule and save the output to a new results directory. Check the solver status, objective value, and audit results.
 
-The following catalog supplies trial values for each example, including a complete English/Spanish exercise for 07. The setup and review procedure above is shared by that exercise and a real offer, so it need not be repeated for each workbook.
-
-### Use an existing Spanish questionnaire
-
-Synchronize responses and complete the review in the questionnaire's current Google Sheets project. Export the reviewed workbook as `.xlsx` and open it directly in CourseGrid Studio. The scheduler accepts Spanish sheet names such as `cursos`, `maestros`, `disponibilidad`, `compatibilidad` and `recepcion`. It also accepts their Spanish review codes. Click **Validate** to check the exported workbook before solving.
-
-### Files and local checks
-
-- [`Intake.gs`](forms/Intake.gs) provides the two questionnaire languages, builds the form and links it to the workbook.
-- [`Review.gs`](forms/Review.gs) selects current responses, generates revision identifiers, retains eligible review decisions and writes the staged data.
-- `tests/intake.test.cjs` uses simulated Google services to verify form creation, re-running setup, synchronization, edits and deletions. Run `node --test user-guide/forms/tests/intake.test.cjs` at the repository root with Node.js. Google Apps Script runs the deployed form independently of this local test dependency.
-
-With the input structure and capture workflow established, the examples below show how individual parameter choices change the resulting timetable.
+The catalog below describes each synthetic example and its expected results.
 
 <a id="complete-example-and-template-catalog" name="complete-example-and-template-catalog"></a>
 
@@ -676,6 +661,89 @@ Validate displays the validated course and instructor counts and any review exce
 
 CourseGrid Studio 2.1.0 includes these report details and Clear on Linux and Windows. Use the supplied examples or generate them with the CLI `examples` command.
 
+<a id="appendix-spanish-input-equivalents" name="appendix-spanish-input-equivalents"></a>
+
+## Appendix: Spanish input equivalents
+
+The scheduler accepts the following Spanish aliases in Excel workbooks and CSV folders. Translation is enabled by the **Spanish worksheet name or CSV filename stem**: use `dias` or `dias.csv` for Spanish headers, rather than putting `dia` under a sheet named `days`. Names and controlled values are case-sensitive; use the spellings shown, including unaccented names such as `dias` and `duracion`. English headers can remain in a Spanish-named table, but do not supply both aliases for the same column or both language versions of a table.
+
+These aliases also apply to the Google Forms administrative spreadsheet. Controlled Spanish review values normalize under either English or Spanish table names; Spanish column aliases require a Spanish table name for desktop import.
+
+| Spanish worksheet / CSV stem | English table |
+| --- | --- |
+| `dias` | `days` |
+| `periodos` | `periods` |
+| `maestros` | `instructors` |
+| `grupos` | `groups` |
+| `salones` | `rooms` |
+| `cursos` | `courses` |
+| `materias` | `subjects` |
+| `compatibilidad` | `eligibility` |
+| `disponibilidad` | `availability` |
+| `recepcion` | `reception` |
+| `configuracion` | `settings` |
+| `bloqueos` | `blocks` |
+| `fijas` | `fixed` |
+| `preferencias` | `preferences` |
+
+| Spanish column | English column |
+| --- | --- |
+| `dia` | `day` |
+| `orden` | `order` |
+| `periodo` | `period` |
+| `inicio` | `start` |
+| `fin` | `end` |
+| `nombre` | `name` |
+| `maestro` | `instructor` |
+| `max_diario`, `max_horas_dia` | `max_daily` |
+| `alumnos` | `size` |
+| `capacidad` | `capacity` |
+| `tipo` | `type` |
+| `grupo` | `group` |
+| `sesiones` | `sessions` |
+| `duracion` | `duration` |
+| `tipo_salon` | `room_type` |
+| `dias_distintos` | `distinct_days` |
+| `materia` | `subject` |
+| `consecutivas` | `consecutive` |
+| `min_horas_continuas` | `min_block` |
+| `activo` | `active` |
+| `min_semanal` | `min_weekly` |
+| `max_semanal` | `max_weekly` |
+| `disponibilidad_sin_respuesta` | `allow_no_response` |
+| `penalizacion_huecos` | `gap_penalty` |
+| `entidad` | `entity` |
+| `salon` | `room` |
+| `curso` | `course` |
+| `sesion` | `session` |
+| `penalizacion` | `penalty` |
+| `prioridad` | `rank` |
+| `experiencia` | `experience` |
+| `estado` | `status` |
+| `respuesta` | `answer` |
+| `decision` | `decision` |
+| `respuesta_id` | `response_id` |
+| `fecha` | `date` |
+| `detalle` | `detail` |
+| `autorizar_error` | `allow_duplicate_subjects` |
+| `errores` | `errors` |
+| `semestre` | `semester` |
+| `clave` | `key` |
+| `valor` | `value` |
+
+| Field | Spanish value → English value |
+| --- | --- |
+| `entity` | `maestro` → `instructor`; `grupo` → `group`; `curso` → `course`; `salon` → `room` |
+| `status` | `APROBADO` → `APPROVED`; `RECHAZADO` → `REJECTED`; `PENDIENTE` → `PENDING`; `SIN_RESPUESTA` → `NO_RESPONSE` |
+| `experience` | `SI` → `YES`; `NO_DECLARADA` → `UNDECLARED` |
+| `decision` | `DISPONIBLE` → `AVAILABLE`; `PREFERENCIA` → `PREFERENCE`; `BLOQUEO` → `BLOCK`; `PENDIENTE` → `PENDING` |
+| `answer` | `Disponible` → `Available`; `Prefiero evitarlo` → `Prefer to avoid`; `No disponible` → `Unavailable` |
+| `key` | `peso_materias` → `subject_weight`; `peso_horario` → `time_weight`; `penalizacion_evitar` → `avoidance_penalty` |
+
+Values not listed are kept unchanged. For example, `id`, `OK`, `ERROR`, `NO`, `MANUAL`, and `global` remain as written; `SI` is the supported input alias for `YES`, not `Sí`. IDs, day labels, and room-type labels are not translated: `lunes` or `aula` can be used if all references match, but they are not automatically changed to `Mon` or `classroom`.
+
+In an `errors` JSON list, a message beginning with `Materia repetida: ` is converted to `Duplicate subject: `; other messages are unchanged. The column alias `autorizar_error` means `allow_duplicate_subjects` and authorizes only the duplicate-subject exception described in [Reviewed intake](#reviewed-intake-link-2).
+
 ---
 
 Part of the [CourseGrid Studio](https://github.com/agarciam/coursegrid-studio) project.
@@ -683,3 +751,7 @@ Part of the [CourseGrid Studio](https://github.com/agarciam/coursegrid-studio) p
 Developed by Andrés García.
 
 See the main repository for licensing and citation information.
+
+## Bilingual templates and review dropdowns
+
+[English template](examples/template.xlsx) · [Spanish template](examples/template_spanish.xlsx). Both are distributed with the installers. See the [Forms review guide](forms/README.md) for setup language, dropdown decisions, updates, export and live verification.

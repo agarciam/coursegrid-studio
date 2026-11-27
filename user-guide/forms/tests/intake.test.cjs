@@ -5,7 +5,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-function fixture() {
+function fixture(spanish = false) {
   const sheets = {
     instructors: [['id', 'active'], ['I1', '1'], ['I2', '1']],
     courses: [['id', 'subject'], ['START', 'S-START'], ['END', 'S-END'], ['OTHER', 'S-OTHER']],
@@ -18,12 +18,25 @@ function fixture() {
     eligibility: [['instructor', 'subject', 'rank', 'status', 'experience', 'response_id'],
       ['I1', 'S-START', '1', 'APPROVED', '', 'MANUAL'], ['I2', 'S-OTHER', '1', 'APPROVED', '', 'MANUAL']],
   };
+  if (spanish) {
+    const source = fs.readFileSync(path.join(__dirname, '..', 'Intake.gs'), 'utf8');
+    const tables = JSON.parse(source.match(/const TABLE_ALIASES = (.*);/)[1]);
+    const fields = JSON.parse(source.match(/const FIELD_ALIASES = (.*);/)[1]);
+    const reverse = mapping => Object.fromEntries(Object.entries(mapping).map(([key, value]) => [value, key]));
+    for (const name of Object.keys(sheets)) {
+      const rows = sheets[name];
+      rows[0] = rows[0].map(field => reverse(fields)[field] || field);
+      delete sheets[name];
+      sheets[reverse(tables)[name] || name] = rows;
+    }
+  }
   const names = Object.keys(sheets);
   const properties = new Map();
   const formList = [];
   const currentResponses = [];
   const createdSheets = [];
   let batchCalls = 0;
+  const validations = [];
   const rowCapacity = new Map(names.map(name => [name, 3]));
   const workbook = {
     getId: () => 'synthetic-workbook',
@@ -62,6 +75,7 @@ function fixture() {
 
   function newForm(title, published) {
     let destination = null;
+    const destinationWrites = [];
     const items = [];
     let nextId = 0;
     function makeItem() {
@@ -87,8 +101,22 @@ function fixture() {
       title, published, addListItem: makeItem, addGridItem: makeItem,
       addSectionHeaderItem: makeItem, addMultipleChoiceItem: makeItem, addParagraphTextItem: makeItem,
       getId: () => 'synthetic-form',
-      getDestinationId: () => destination,
-      setDestination(_type, id) { destination = id; return form; },
+      getDestinationType() {
+        if (destination === null) throw new Error('El formulario no tiene destino de respuesta.');
+        return 'SHEET';
+      },
+      getDestinationId() {
+        if (destination === null) throw new Error('El formulario no tiene destino de respuesta.');
+        return destination;
+      },
+      destinationWrites,
+      setDestination(type, id) {
+        assert.equal(type, 'SHEET');
+        destinationWrites.push(id);
+        destination = id;
+        return form;
+      },
+      removeDestination() { destination = null; return form; },
       getItems: () => [...items],
       deleteItem(item) { items.splice(items.indexOf(item), 1); },
       getItemById: id => items.find(item => item.getId() === id),
@@ -118,13 +146,16 @@ function fixture() {
       base64EncodeWebSafe: bytes => bytes.toString('base64url'),
     },
     Sheets: {Spreadsheets: {batchUpdate(payload, id) {
-      batchCalls += 1;
+      if (payload.requests.some(request => request.updateCells)) batchCalls += 1;
       assert.equal(id, workbook.getId());
       for (const request of payload.requests) {
         if (request.appendDimension) {
           const {sheetId, length} = request.appendDimension;
           const name = names[sheetId - 1];
           rowCapacity.set(name, rowCapacity.get(name) + length);
+        } else if (request.setDataValidation) {
+          assert.equal(request.setDataValidation.rule.condition.type, "ONE_OF_LIST");
+          validations.push(request.setDataValidation);
         } else {
           const {range, rows} = request.updateCells;
           const name = names[range.sheetId - 1];
@@ -160,7 +191,7 @@ function fixture() {
     };
   }
   return {sheets, formList, currentResponses, globals, response, state, properties,
-    createdSheets, batchCalls: () => batchCalls};
+    createdSheets, validations, batchCalls: () => batchCalls};
 }
 
 for (const setup of ['setupIntake', 'setupIntakeSpanish']) {
@@ -253,7 +284,7 @@ test('creates one linked draft form with a full period grid and five ranked choi
   assert.throws(() => globals.setupIntake(), /period times changed/);
 });
 
-test('creates a Spanish questionnaire and writes the same English review values', () => {
+test('creates a Spanish questionnaire and preserves localized review decisions', () => {
   const {globals, formList, sheets, state, currentResponses, response} = fixture();
   sheets.instructors[0].push('name');
   sheets.instructors[1].push('Example Instructor');
@@ -279,20 +310,20 @@ test('creates a Spanish questionnaire and writes the same English review values'
   assert.deepEqual(sheets.availability.slice(1).map(row => row[5]), [
     'Available', 'Prefer to avoid', 'Unavailable', 'Available',
   ]);
-  assert.deepEqual(sheets.eligibility[3].slice(0, 5), ['I1', 'S-END', '1', 'PENDING', 'YES']);
+  assert.deepEqual(sheets.eligibility[3].slice(0, 5), ['I1', 'S-END', '1', 'PENDIENTE', 'YES']);
 
   const revision = sheets.reception[1][2];
   sheets.availability.slice(1).forEach((row, index) => {
-    row[3] = ['AVAILABLE', 'PREFERENCE', 'BLOCK', 'AVAILABLE'][index];
+    row[3] = ['DISPONIBLE', 'PREFERENCIA', 'BLOQUEO', 'DISPONIBLE'][index];
   });
-  sheets.eligibility[3][3] = 'APPROVED';
+  sheets.eligibility[3][3] = 'APROBADO';
   sheets.instructors[1][2] = 'Updated display name';
   globals.setupIntakeSpanish();
   globals.syncResponses();
   assert.equal(formList.length, 1);
   assert.deepEqual(state().questions, questions);
   assert.equal(sheets.reception[1][2], revision);
-  assert.equal(sheets.eligibility[3][3], 'APPROVED');
+  assert.equal(sheets.eligibility[3][3], 'APROBADO');
   assert.throws(() => globals.setupIntake(), /form in another language/);
 
   const output = process.env.COURSEGRID_STUDIO_SPANISH_REVIEW_JSON;
@@ -347,4 +378,101 @@ test('synchronizes the review tables and verifies revision and deletion handling
   assert.equal(sheets.reception[1][1], 'NO_RESPONSE');
   assert.equal(sheets.availability.length, 1);
   assert.equal(sheets.eligibility.length, 3);
+});
+
+for (const setup of ['setupIntake', 'setupIntakeSpanish']) {
+  test(setup + ' links a new form and repairs removed or changed destinations', () => {
+    const {globals, formList, state} = fixture();
+    globals[setup]();
+    const form = formList[0];
+    assert.equal(form.getDestinationId(), 'synthetic-workbook');
+    const questions = state().questions;
+    globals[setup]();
+    assert.equal(form.destinationWrites.length, 1);
+    form.removeDestination();
+    globals[setup]();
+    assert.equal(form.getDestinationId(), 'synthetic-workbook');
+    assert.equal(form.destinationWrites.length, 2);
+    form.setDestination('SHEET', 'other-workbook');
+    globals[setup]();
+    assert.equal(form.getDestinationId(), 'synthetic-workbook');
+    assert.equal(form.destinationWrites.length, 4);
+    assert.equal(formList.length, 1);
+    assert.deepEqual(state().questions, questions);
+  });
+
+  test(setup + ' resumes interrupted setup without creating another form', () => {
+    const {globals, formList, state} = fixture();
+    const create = globals.FormApp.create;
+    globals.FormApp.create = (...args) => {
+      const form = create(...args);
+      const setDestination = form.setDestination;
+      let interrupted = false;
+      form.setDestination = (...values) => {
+        if (!interrupted) {
+          interrupted = true;
+          throw new Error('Destination linking interrupted');
+        }
+        return setDestination(...values);
+      };
+      return form;
+    };
+    assert.throws(() => globals[setup](), /Destination linking interrupted/);
+    assert.equal(formList.length, 1);
+    assert.equal(state().questions, undefined);
+    globals[setup]();
+    assert.equal(formList.length, 1);
+    assert.equal(formList[0].getDestinationId(), 'synthetic-workbook');
+    assert.equal(state().questions.requests.length, 5);
+  });
+}
+
+for (const setup of ['setupIntake', 'setupIntakeSpanish']) {
+  test(setup + ' reports linking errors when destination getters throw', () => {
+    const {globals, formList, state} = fixture();
+    const create = globals.FormApp.create;
+    globals.FormApp.create = (...args) => {
+      const form = create(...args);
+      form.setDestination = () => { throw new Error('Permission denied while linking'); };
+      return form;
+    };
+    assert.throws(() => globals[setup](), /Permission denied while linking/);
+    assert.equal(formList.length, 1);
+    assert.equal(state().questions, undefined);
+  });
+}
+
+for (const [setup, choices] of [
+  ['setupIntake', ['PENDING', 'AVAILABLE', 'PREFERENCE', 'BLOCK']],
+  ['setupIntakeSpanish', ['PENDIENTE', 'DISPONIBLE', 'PREFERENCIA', 'BLOQUEO']],
+]) {
+  test(setup + ' installs only administrative dropdowns across future rows', () => {
+    const {globals, validations} = fixture();
+    globals[setup]();
+    assert.equal(validations.length, 3);
+    const availability = validations.find(value => value.range.sheetId === 7);
+    assert.ok(availability);
+    assert.equal(availability.range.startColumnIndex, 3);
+    assert.equal(availability.range.startRowIndex, 1);
+    assert.equal(availability.range.endRowIndex, undefined);
+    assert.deepEqual(Array.from(availability.rule.condition.values, item => item.userEnteredValue), choices);
+    globals.syncResponses();
+    assert.equal(validations.length, 6);
+  });
+}
+
+test('Spanish worksheet and header aliases support setup, repeated review and IDs', () => {
+  const {globals, sheets, currentResponses, response, createdSheets} = fixture(true);
+  sheets.maestros[1][0] = '001';
+  globals.setupIntakeSpanish();
+  currentResponses.push(response(['Disponible', 'Prefiero evitarlo', 'No disponible', 'Disponible'],
+    {instructor: '001', experience: 'Sí, la he impartido'}));
+  globals.syncResponses();
+  sheets.disponibilidad[1][3] = 'DISPONIBLE';
+  globals.setupIntakeSpanish();
+  globals.syncResponses();
+  assert.equal(sheets.disponibilidad[1][0], '001');
+  assert.equal(sheets.disponibilidad[1][3], 'DISPONIBLE');
+  assert.equal(sheets.disponibilidad.length, 5);
+  assert.equal(createdSheets.length, 0);
 });

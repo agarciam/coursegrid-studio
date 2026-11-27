@@ -72,5 +72,5 @@ def test_examples_generate_one_shared_template(tmp_path):
     assert main(['examples', str(destination)]) == 0
     assert {path.name for path in destination.iterdir()} == {
         '01-start.xlsx', '01-start-csv', '02-resources.xlsx',
-        '03-gap-off.xlsx', '04-gap-on.xlsx', '05-infeasible.xlsx', 'template.xlsx',
+        '03-gap-off.xlsx', '04-gap-on.xlsx', '05-infeasible.xlsx', 'template.xlsx', 'template_spanish.xlsx',
     }

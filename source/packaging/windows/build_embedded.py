@@ -63,6 +63,8 @@ def build(args):
         shutil.copyfile(REPO / "LICENSE", payload / "LICENSE.txt")
         shutil.copytree(REPO / "user-guide" / "examples", payload / "examples",
                         ignore=shutil.ignore_patterns(".~lock.*", "~$*"))
+        shutil.copytree(REPO / "user-guide", payload / "user-guide",
+                        ignore=shutil.ignore_patterns(".~lock.*", "~$*"))
         setup = staging / output.name
         subprocess.run([
             args.makensis, "-V3", f"-DAPP_VERSION={version}", f"-DPAYLOAD_DIR={payload}", f"-DSETUP_PATH={setup}",
