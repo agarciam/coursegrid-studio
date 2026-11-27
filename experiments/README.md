@@ -2,11 +2,11 @@
 
 [Project overview](../README.md)
 
-This README documents every experiment implemented by [run.py](run.py) and [offers.py](offers.py), the separate paired workbook experiment, output interpretation, and the boundary between demonstrations, regression tests, and paper evidence. The [user guide example catalog](../user-guide/README.md#complete-example-and-template-catalog) describes every distributed input and its expected behavior.
+This README documents every experiment implemented by [run.py](run.py) and [offers.py](offers.py), the separate paired workbook experiment, output interpretation, and the boundary between demonstrations, regression tests, and paper evidence. The [user guide example catalog](../user-guide/README.md#cg-complete-example-and-template-catalog) describes every distributed input and its expected behavior.
 
 ## Environment and version
 
-Execute commands from the repository root after following [source/README.md](../source/README.md#development-environment). Use CourseGrid Studio **2.1.0**, 64-bit Python **3.12**, OR-Tools **9.15.6755**, and openpyxl **3.1.5**. The runner rejects a different application version. Install the pinned runtime dependencies using:
+Execute commands from the repository root after following [source/README.md](../source/README.md#cg-development-environment). Use CourseGrid Studio **2.1.0**, 64-bit Python **3.12**, OR-Tools **9.15.6755**, and openpyxl **3.1.5**. The runner rejects a different application version. Install the pinned runtime dependencies using:
 
 ```bash
 .venv/bin/python -m pip install -c source/packaging/runtime-constraints.txt '.[test]'
@@ -86,7 +86,8 @@ Grouped encoding shares placement choices among interchangeable sessions; labell
 
 The runner raises an error if the grouped report's hypothetical labelled count differs from the labelled solve's actual placement count; if actual counts differ for a fully fixed offer; if a generated offer is INFEASIBLE or MODEL_INVALID; or if two proven-optimal encodings have different objectives. A FEASIBLE/UNKNOWN result is permitted. The runner does not demand equal timetables or equal non-certified objectives. A successful script exit therefore does not mean that every comparison proved optimality.
 
-<a id="experiment-c-the-distributed-paired-offer" name="experiment-c-the-distributed-paired-offer"></a>
+<a name="experiment-c-the-distributed-paired-offer"></a>
+<a name="cg-experiment-c-the-distributed-paired-offer"></a>
 
 ## Experiment C: the distributed paired offer
 
@@ -126,7 +127,7 @@ No archived paper-results dataset is supplied as tracked experiment input. Exist
 
 The workflow refuses existing destinations. The runner stages a complete experiment in a temporary sibling directory and publishes it only when successful; an exception removes the staged experiment. Review terminal errors rather than assuming a partial destination contains valid results. Use a different folder for retries. If imports fail, install the package in the interpreter used for the command. If a version check fails, use the documented source/version. Increase `--seconds` for a separately labelled sensitivity experiment when results are UNKNOWN or FEASIBLE; do not overwrite the default experiment. Time limits, CPU performance, Python/OR-Tools versions, and solver settings affect timings and incumbents.
 
-The shared template contains a runnable synthetic case for direct input and Forms intake; it is a preparation workflow, not an additional paper benchmark case. Regression-only variants (two interchangeable sessions, Spanish CSV, stale reviews, clock-break conflicts, and cancellation) are documented in [source/README.md](../source/README.md#regression-experiments-and-coverage).
+The shared template contains a runnable synthetic case for direct input and Forms intake; it is a preparation workflow, not an additional paper benchmark case. Regression-only variants (two interchangeable sessions, Spanish CSV, stale reviews, clock-break conflicts, and cancellation) are documented in [source/README.md](../source/README.md#cg-regression-experiments-and-coverage).
 
 ## Complete scenario checklist
 
