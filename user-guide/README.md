@@ -8,277 +8,145 @@ CourseGrid Studio creates weekly course timetables. It assigns instructors, time
 
 <a name="install-the-desktop-application"></a>
 
-## Install the desktop application
-
-Download your platform’s installer from [distribution](../distribution/README.md), then install and open the application as shown below. Both installers include Python and OR-Tools; timetable generation runs locally.
-
-| Platform | Installation |
-| --- | --- |
-| Windows x64 | Run `CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe`. Open **CourseGrid Studio** from the Start menu. |
-| Ubuntu 24.04 LTS or Debian 13, x64 | From the download folder run `sudo apt install ./coursegrid-studio_2.1.0_amd64.deb`. Open **CourseGrid Studio** from the application menu or run `coursegrid-studio-gui`. |
-
-
-
+<a name="install-the-desktop-application"></a>
 <a name="reinstall-the-desktop-application"></a>
+<a name="uninstall-the-desktop-application"></a>
 
-## Reinstall the desktop application
+## Install, reinstall, or uninstall CourseGrid Studio
 
-Save edited inputs and results outside the installation folder, close CourseGrid Studio, and download the installer from [distribution](../distribution/README.md).
+Download the [installer for your platform](../distribution/README.md). Both installers include Python and OR-Tools and generate timetables locally. Before reinstalling or uninstalling, save your inputs and results outside the installation folder and close the app.
 
-**Windows x64:** Run `CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe`, complete installation, and reopen **CourseGrid Studio** from the Start menu.
+| Action | Windows x64 | Ubuntu 24.04 LTS or Debian 13 (x64) |
+| --- | --- | --- |
+| Install | Run `CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe`. | From the download folder, run `sudo apt install ./coursegrid-studio_2.1.0_amd64.deb`. |
+| Reinstall | Run the same installer again. | From the download folder, run `sudo apt install --reinstall ./coursegrid-studio_2.1.0_amd64.deb`. |
+| Open | Select **CourseGrid Studio** from the Start menu. | Select **CourseGrid Studio** from the application menu or run `coursegrid-studio-gui`. |
+| Uninstall | Go to **Settings → Apps → Installed apps → CourseGrid Studio → Uninstall**. | Run `sudo apt remove coursegrid-studio`. |
 
-**Linux (Ubuntu or Debian):** From the folder containing the installer:
+For installation from source, see the [development guide](../source/README.md#development-environment-link-2).
 
-```bash
-sudo apt install --reinstall ./coursegrid-studio_2.1.0_amd64.deb
-coursegrid-studio-gui
-```
-
-From the project root, use `sudo apt install --reinstall ./distribution/coursegrid-studio_2.1.0_amd64.deb`. For development environment setup and source installation, see [source/README.md](../source/README.md#development-environment-link-2).
-
-## Uninstall the desktop application
-
-Close CourseGrid Studio before uninstalling.
-
-**Windows:** Open **Settings → Apps → Installed apps**, find **CourseGrid Studio**, select **Uninstall**, and follow the prompts.
-
-**Linux (Ubuntu or Debian):** In a terminal, run:
-
-```bash
-sudo apt remove coursegrid-studio
-```
+<a name="main-functionalities-validate-diagnose-and-solve"></a>
+<a name="validate-diagnose-and-solve"></a>
 
 ## Solve your first timetable
 
-1. Click **Excel** and select `user-guide/examples/01-start.xlsx`. In an installed desktop application, Windows provides the sample through **CourseGrid Studio Example Files**; Linux stores it in `/usr/share/coursegrid-studio/examples/`.
-2. Choose a writable **Results folder**, click **Validate**, and wait for `VALIDATED`.
-3. Click **Solve**. When the run finishes, expect `OPTIMAL | Objective: 0 | Audit: passed`, then click **Open result** to view the timetable.
+The desktop app and command line accept an Excel workbook (`.xlsx`) or a folder of CSV tables. To try the desktop app, click **Excel** and open `01-start.xlsx`. You can find it in `user-guide/examples/` in the repository, through **CourseGrid Studio Example Files** on Windows, or in `/usr/share/coursegrid-studio/examples/` on Linux.
 
-The log reports costs, bounds, idle periods, model size, timings, and the results folder. See [Desktop options and controls](#desktop-options-and-controls) for Help, license information, and other controls.
+| Action | When to use it | What to expect |
+| --- | --- | --- |
+| <a name="validate"></a>**Validate** | Check your input after editing tables, IDs, calendar times, limits, or instructor review decisions. | `VALIDATED`, course and instructor counts, and any authorized review exceptions. No results folder is required. |
+| <a name="diagnose"></a>**Diagnose** | Investigate possible conflicts involving fixed sessions, availability, clock breaks, rooms, daily limits, or capacity. | `DIAGNOSED`. Read `diagnostic.txt` for explanations or `summary.json` for structured findings. Scheduling conflicts may remain even if these checks pass. |
+| <a name="solve"></a>**Solve** | Choose a writable **Results folder** and click **Solve** to assign instructors, periods, and rooms. | For `01-start.xlsx`, expect `OPTIMAL \| Objective: 0 \| Audit: passed`. Click **Open result** to view the timetable. |
 
-On Linux, you can also validate the installed sample from a terminal:
-
-```bash
-coursegrid-studio validate --input /usr/share/coursegrid-studio/examples/01-start.xlsx
-```
-
-## Main functionalities: Validate, Diagnose, and Solve
-
-The desktop and command line use the same validation and scheduling workflow.
-
-<a name="validate"></a>
-
-### Validate
-
-Before scheduling, use **Validate** to check tables and columns, IDs and references, calendar times, numeric limits, active instructors, and reviewed availability and eligibility decisions. Decimal-formatted instructor references such as `123.0` match an existing roster ID such as `123`.
-
-Select an Excel workbook or CSV folder and click **Validate**, or run:
-
-```bash
-coursegrid-studio validate --input user-guide/examples/01-start.xlsx
-```
-
-Success prints `VALIDATED`, course and instructor counts, and any authorized review exceptions. Validation creates no results folder and does not prove that a timetable exists.
-
-<a name="diagnose"></a>
-
-### Diagnose
-
-If you need to investigate scheduling contradictions, use **Diagnose**. It validates the input, then checks legal placements, fixed rules, time blocks, clock breaks, room requirements, daily session rules, and capacity bounds for courses, instructors, groups and rooms. Findings identify affected courses and fixed rules.
-
-Select an input and a writable results folder, then click **Diagnose**, or run:
-
-```bash
-coursegrid-studio diagnose --input user-guide/examples/01-start.xlsx --output runs/start-diagnosis
-```
-
-Expect status `DIAGNOSED`. Read `diagnostic.txt` for explanations or `summary.json` for structured findings. An empty list means no contradiction was found by these checks, not that a timetable is feasible. Diagnose performs no solver search; search settings do not affect it.
-
-### Solve
-
-Use **Solve** to assign eligible instructors, periods and rooms while enforcing hard rules and minimizing preference and gap costs. It validates the input, searches with OR-Tools CP-SAT, and audits any timetable before export.
-
-Select an input and a writable results folder, adjust the search settings if needed, and click **Solve**, or run:
-
-```bash
-coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/start --seconds 120 \
---workers 1 --seed 42 --encoding grouped
-```
-
-By default, Solve seeks a better objective and a proof of optimality until the search limit. To stop at the first feasible result, see [First feasible timetable](#first-feasible-timetable).
+**Diagnose** and **Solve** validate the input automatically. **Solve** uses OR-Tools CP-SAT to satisfy all hard rules and minimize the combined cost of subject assignments, time preferences, and instructor gaps.
 
 <a name="solve-statuses"></a>
 
-| Result | Meaning |
+| Solve status | Meaning |
 | --- | --- |
-| `OPTIMAL` | A feasible timetable was found and its objective was proven optimal. |
-| `FEASIBLE` | A timetable was found, but optimality was not proven. |
-| `INFEASIBLE` | The solver proved that no timetable satisfies the current rules. |
+| `OPTIMAL` | The solver found a timetable and proved its cost is minimal. |
+| `FEASIBLE` | The solver found a timetable. A lower-cost solution may exist. |
+| `INFEASIBLE` | The solver proved that no timetable satisfies all hard rules. |
 | `UNKNOWN` | The search ended without finding a timetable or proving infeasibility. |
 | `MODEL_INVALID` | The solver rejected the model. |
-| `CANCELLED` | Cancellation occurred while building the model. Cancellation during search is also recorded by the report's `cancelled` field. |
+| `CANCELLED` | The run stopped during model construction. For cancellation during search, check the report’s `cancelled` field. |
 
-Click **Cancel** in the desktop or press **Ctrl+C** during a command-line run to request cancellation. If a timetable has already been found, it is audited before export. Without a timetable, the application writes diagnostic checks alongside the report.
-
-<a name="desktop-options-and-controls"></a>
+To stop a run, click **Cancel** or press **Ctrl+C** in the terminal. CourseGrid audits and exports any timetable already found. If none was found, the report includes diagnostic checks.
 
 ### Desktop options and controls
 
-| Control | Default / behavior |
+| Control | What it does |
 | --- | --- |
-| **Input**, **Excel**, **CSV folder** | Enter a path or browse for an `.xlsx` workbook or a folder of CSV tables. |
-| **Results folder**, **Browse** | Choose a writable parent folder. Defaults to `runs` under the application's working directory. Diagnose and Solve create a new `run-<timestamp>` subfolder for each operation. Validate does not use this field. |
-| **Seconds** | Positive, finite solver search limit in seconds; model building, auditing and export take additional time. Applies to Solve (default=`60`). |
-| **Workers** | Integer from `1` to `128`; controls parallel CP-SAT search workers. More workers can change search results and increase resource use. Applies to Solve (default=`1`). |
-| **Seed** | Integer from `0` to `2147483647`; controls solver randomization. A fixed seed and one worker help reproduce searches, although time limits and runtime differences can affect results. Applies to Solve (default=`42`). |
-| **First feasible timetable** | Unchecked. When checked, stops search after the first feasible solution. Applies to Solve. |
-| **Help** (question-mark icon) | Opens the offline Quick Start guide to the example workflow and loading your own input; also available with **F1**. |
-| **About** (information icon) | Shows the version, design credit, copyright, and **View MIT License**, which opens the full license in a read-only window. |
-| **Clear** | Empties the displayed log. Inputs, status, saved results, and active operations are preserved; subsequent progress messages continue to appear. |
-| **Cancel** | Requests cancellation of an active Solve operation. |
-| **Open result** | Opens `timetable.html` when available, otherwise `diagnostic.txt`. |
+| **Input**, **Excel**, **CSV folder** | Enter an input path or browse for a workbook or CSV folder. |
+| **Results folder**, **Browse** | Choose a writable parent folder. By default, CourseGrid uses `runs` in its working directory and creates a new `run-<timestamp>` subfolder for each Diagnose or Solve run. |
+| **Open result** | Opens `timetable.html` if a timetable is available, or `diagnostic.txt` otherwise. |
+| **Clear** | Clears the displayed log. The run continues, and subsequent messages appear normally. Inputs, status, and saved results are preserved. |
+| **Help** or **F1** | Opens the offline Quick Start guide. |
+| **About** | Shows the version, design credit, and copyright. Select **View MIT License** to read the full license. |
 
-### Understanding Seconds, Workers, and Seed
+The log shows the results folder, costs and bounds, idle periods, model size, and run timings.
 
-**Seconds:** Increase the limit, for example to `300`, after `UNKNOWN` or to give a `FEASIBLE` result more time to improve or prove optimality. The solver can finish early when it proves optimality or infeasibility, or finds a solution with **First feasible timetable** enabled. Loading, model building, auditing, and export take additional time. More time does not guarantee a solution or improvement.
+<a name="understanding-seconds-workers-and-seed"></a>
 
-**Workers:** Keep `1` for repeatable comparisons and modest resource use. If CPU capacity and memory permit, try `4` or `8` for parallel search. More workers use more resources and may change the timetable even with the same seed; they do not guarantee a faster or better result.
+### Search settings
 
-**Seed:** Keep `42` when comparing input changes, or try another value, such as `7`, to explore a different search path. A larger seed does not mean a better solution or longer search. For repeatable comparisons, use one worker and keep the input, seed, encoding, and software versions fixed. Time limits and machine performance can still change the outcome.
+These settings apply only to **Solve**.
 
-For example, this run allows five minutes of search with four workers and seed 7:
-
-```bash
-coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/start-300s \
---seconds 300 --workers 4 --seed 7
-```
-
-These settings affect Solve only. Validate and Diagnose do not perform a solver search.
-
-<a name="first-feasible-timetable"></a>
+| Desktop control | CLI option | Default | When to change it |
+| --- | --- | --- | --- |
+| **Seconds** | `--seconds N` | `60` | Set a positive, finite search limit. After `UNKNOWN` or `FEASIBLE`, try `300` to give the solver more time to find or improve a timetable or prove optimality. Loading, model construction, auditing, and export take additional time. |
+| **Workers** | `--workers N` | `1` | Choose an integer from `1` to `128`. One worker is useful for repeatable comparisons. Try `4` or `8` if CPU and memory permit. Parallel search can change the result, and speed gains vary by input. |
+| **Seed** | `--seed N` | `42` | Choose an integer from `0` to `2147483647`. Changing the seed explores a different search path. Keep it fixed when comparing other settings. |
 
 ### First feasible timetable
 
-For an initial workable schedule, select **First feasible timetable** or add `--first` to `solve`. This Solve-only option is off by default. It stops at the first timetable satisfying all hard constraints and audits it before export; preference or gap costs may be higher than with a longer search.
+For an initial workable schedule, select **First feasible timetable** or add `--first` to `solve`. This option is off by default. When enabled, the search stops at the first timetable that satisfies all hard rules. A longer search may yield lower costs.
 
-Check the [Solve result status](#solve-statuses). Even with `--first`, the solver may report `OPTIMAL` if it proves optimality immediately, or `UNKNOWN` if it finds no solution before the limit.
-
-This command allows up to five minutes of search and stops as soon as it finds a feasible timetable:
-
-```bash
-coursegrid-studio solve --input user-guide/examples/01-start.xlsx \
-  --output runs/start-first --seconds 300 --first
-```
+The time limit still applies. Check the [solve status](#solve-statuses): `UNKNOWN` is possible if time runs out before a solution is found, and `OPTIMAL` is possible if the solver proves optimality immediately.
 
 ### Model encoding
 
-CourseGrid Studio uses `grouped` encoding for routine scheduling. The desktop always uses `grouped`; on the command line, `--encoding` applies only to `solve` and defaults to `grouped`.
+The desktop always uses `grouped`. On the command line, `solve` accepts either encoding.
 
 | Encoding | How it represents sessions |
 | --- | --- |
-| `grouped` | Sessions of the same course share placement choices when they have identical requirements. Sessions with different fixed requirements stay separate. Grouping can reduce the number of variables, and exported timetables still identify each session by number. |
-| `labelled` | Each session has its own placement variables, even when its requirements match another session’s. Use this option to compare model size and solver performance. |
+| `grouped` (default) | Sessions of the same course share placement choices when their requirements match. Different fixed requirements keep sessions separate. Grouping can reduce the number of variables, and exported timetables retain individual session numbers. |
+| `labelled` | Each session has its own placement variables. Use this encoding to compare model size and search performance. |
 
-Both encodings enforce the same rules and minimize the same objective. Either can be faster on a given input. With a time limit, the two runs may return different feasible timetables and objective values.
-
-To compare encodings, use the same input, time limit, worker count, seed, and **First feasible timetable** setting. Save each run in a separate results directory.
-
-```bash
-coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/grouped
-
-coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/labelled \
-  --encoding labelled
-```
+Both encodings enforce the same rules and minimize the same objective. Either can be faster, and time-limited runs can return different timetables or objective values. For a controlled comparison, change only the encoding. Use the same input, time limit, seed, one worker, first-feasible setting, and software version. Save each run in a separate results directory. Machine performance can still affect time-limited results.
 
 ### Command-line interface (CLI)
 
-Commands and options are English-only; input workbooks and questionnaires may use English or Spanish. Run these examples from the repository root with `coursegrid-studio` on your PATH. For a source installation, activate its virtual environment first. Installed Linux examples are in `/usr/share/coursegrid-studio/examples/`. Quote paths containing spaces.
+Run the examples below from the repository root with `coursegrid-studio` on your `PATH`. For a source installation, activate the project’s virtual environment first. For an installed copy, substitute the path to your workbook. Quote paths that contain spaces.
 
-#### Commands
+Commands and options use English. Workbooks and questionnaires can use English or Spanish.
 
-```text
-coursegrid-studio COMMAND [OPTIONS]
-coursegrid-studio examples DIRECTORY
-```
-
-| Command | Description |
-| --- | --- |
-| `solve` | Optimize a timetable and export any audited solution. |
-| `validate` | Check input structure, references, and review decisions without optimization; successful validation does not prove feasibility. |
-| `diagnose` | Check necessary scheduling and capacity conditions without optimization; no findings does not prove feasibility. |
-| `examples DIRECTORY` | Generate synthetic workbooks, CSV tables, and both templates in a new directory. |
-
-The `examples` destination is positional: it does not accept `--input` or `--output`. Compact Solve syntax is described below. Running `coursegrid-studio` without any arguments is a usage error, not a solve operation.
-
-#### Command-line options
-
-| Option | Applies to | Default / explanation |
-| --- | --- | --- |
-| `--input PATH` | `validate`, `diagnose`, `solve` | Required. An `.xlsx` workbook or a directory containing CSV tables. |
-| `--output PATH` | `diagnose`, `solve` | Default: `output`. Must be a new directory; existing results are not overwritten. |
-| `--seconds N` | `solve` | Default: `60`. Positive, finite search limit in seconds; excludes model building, auditing, and export. |
-| `--workers N` | `solve` | Default: `1`. Integer number of parallel search workers, from `1` to `128`. |
-| `--seed N` | `solve` | Default: `42`. Integer random seed, from `0` to `2147483647`. |
-| `--first` | `solve` | Default: disabled. Stop after finding the first feasible solution. |
-| `--encoding grouped` | `solve` | Default encoding. Groups interchangeable sessions to reduce equivalent placement choices. |
-| `--encoding labelled` | `solve` | Models sessions separately with the same rules and objective; useful for computational comparison. |
-| `-h`, `--help` | Main command and all subcommands | Display usage and options. |
-| `--version` | Main command | Display the installed application version. |
-
-#### Usage examples
-
-Display help or the installed version:
+#### Run a command
 
 ```bash
-coursegrid-studio --help
-coursegrid-studio solve --help
-coursegrid-studio examples --help
-coursegrid-studio --version
+coursegrid-studio validate --input user-guide/examples/01-start.xlsx
+coursegrid-studio diagnose --input user-guide/examples/01-start.xlsx --output runs/diagnosis
+coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/optimized
 ```
 
-Generate examples without supplying an input workbook:
+All three commands require `--input`. For `diagnose` and `solve`, `--output` defaults to `output`. Choose a new directory for each run. Existing output directories are rejected.
+
+To change the search settings, add options to `solve`. This example allows five minutes of search with four workers and seed `7`:
+
+```bash
+coursegrid-studio solve --input user-guide/examples/01-start.xlsx \
+  --output runs/start-300s --seconds 300 --workers 4 --seed 7
+```
+
+<a name="compact-solve-syntax"></a>
+
+You may omit `solve` when the command starts with input or search options. For example, this command stops at the first feasible timetable:
+
+```bash
+coursegrid-studio --input user-guide/examples/01-start.xlsx --output runs/first --first
+```
+
+`validate` and `diagnose` require their command names. Running `coursegrid-studio` alone produces a usage error. Use `--help` or `-h` for command help, `coursegrid-studio solve --help` for Solve options, and `coursegrid-studio --version` for the installed version.
+
+#### Generate examples and templates
 
 ```bash
 coursegrid-studio examples generated-examples
 ```
 
-Choose a new destination. It will contain examples 01–05, the first example as CSV tables, and template.xlsx and template_spanish.xlsx with the same runnable minimal case. Forms setup adds review sheets when needed. The supplied paired workbook 06 is not generated. See the [example and template catalog](#complete-example-and-template-catalog-link-2) for contents and expected outcomes.
-
-Validate, diagnose, optimize, or stop at the first feasible timetable:
-
-```bash
-coursegrid-studio validate --input user-guide/examples/01-start.xlsx
-coursegrid-studio diagnose --input user-guide/examples/01-start.xlsx --output runs/diagnosis
-coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/optimized --seconds 60
-coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/first --first
-```
-
-#### Compact Solve syntax
-
-When an invocation starts with input/search options, `solve` may be omitted:
-
-```bash
-coursegrid-studio --input user-guide/examples/01-start.xlsx --output runs/compact-first --first
-```
-
-This is equivalent to placing `solve` before `--input`; all Solve options remain available. Validate and Diagnose require their explicit subcommands. Help and version requests do not perform a solve.
-
+Pass a new directory name directly after `examples`. The command generates examples 01–05, a CSV version of example 01, and two templates with the same runnable starting case: `template.xlsx` in English and `template_spanish.xlsx` in Spanish. Forms setup adds review sheets when needed. The paired workbook for example 06 is supplied separately. See the [example and template catalog](#complete-example-and-template-catalog-link-2) for expected results.
 
 ### Results and input rules
 
-Every Diagnose or Solve operation needs a new output directory on the command line; the desktop creates one automatically. Both operations write `summary.json` and `manifest.json`, which records the input hash, environment and run options.
-
-| File | Contents / when written |
+| File | Contents |
 | --- | --- |
-| `summary.json` | Status, review exceptions, and diagnostic or solver results. Solve reports include objective and bound information. |
-| `manifest.json` | Input SHA-256, software environment, operation, options and status. |
-| `diagnostic.txt` | Capacity-check explanations for Diagnose or a Solve with no timetable. |
-| `timetable.xlsx`, `timetable.csv`, `timetable.html` | Audited timetable in spreadsheet, tabular and printable formats, when a solution exists. |
-| `assignments.csv` | Selected instructor for each course, when a solution exists. |
+| `summary.json` | Run status, review exceptions, and diagnostic or solver results. Solve reports include the objective and best bound when available. |
+| `manifest.json` | Input SHA-256 hash, software environment, operation, options, and status. |
+| `diagnostic.txt` | Explanations from Diagnose or from a Solve run that produced no timetable. |
+| `timetable.xlsx`, `timetable.csv`, `timetable.html` | The audited timetable in Excel, CSV, and printable HTML formats. |
+| `assignments.csv` | The instructor assigned to each course when a timetable is available. |
 
-Choose a starting workbook in [Choose a template](#choose-a-template-link-2) to prepare a new offer. See the [input reference](#input-reference) for the columns and scheduling rules. The [Google Forms guide](#create-a-google-form-for-instructor-intake-link-2) explains how to create an English or Spanish questionnaire and export a reviewed workbook. The scheduler accepts reviewed workbooks with English or Spanish table headers.
-
-
+To prepare your own input, [choose a template](#choose-a-template-link-2) and consult the [input reference](#input-reference) for columns and scheduling rules. To collect instructor responses, follow the [Google Forms guide](#create-a-google-form-for-instructor-intake-link-2).
 
 <a name="input-reference"></a>
 <a name="input-reference-link-2"></a>
@@ -287,136 +155,109 @@ Choose a starting workbook in [Choose a template](#choose-a-template-link-2) to 
 
 ## Input reference
 
-Start with a copy of either [template](#choose-a-template-link-3) or the [first example](examples/01-start.xlsx). CourseGrid Studio accepts two input formats:
+Start with an [English or Spanish template](#choose-a-template-link-3) or the [first example](examples/01-start.xlsx). CourseGrid Studio accepts either format:
 
-- **Excel workbook.** Use one worksheet per table and give each worksheet the corresponding table name, such as `courses`.
-- **CSV folder.** Save each table as a comma-separated UTF-8 file named after the table, such as `courses.csv`. Keep all files in the same folder.
+- **Excel workbook.** Use one worksheet per table. Name each worksheet after its table, such as `courses`.
+- **CSV folder.** Keep all tables in one folder. Save each as a comma-separated UTF-8 file named after the table, such as `courses.csv`.
 
-Use the same ID for an item wherever it appears. In Excel, format cells containing IDs or period ranges as **Text** before entering values. This preserves leading zeros in IDs such as `001` and prevents Excel from converting ranges such as `2-4` into dates.
+Use the same ID wherever an item appears. In Excel, format ID and period-range cells as **Text** before entering values. This preserves leading zeros in IDs such as `001` and prevents Excel from converting ranges such as `2-4` into dates. Columns can appear in any order. Display names are optional and default to the ID.
 
-Columns can appear in any order. Display names are optional. If a name is blank, CourseGrid Studio displays the ID.
-
-For supported Spanish worksheet names, column headers, and values, see [Appendix: Spanish input equivalents](#appendix-spanish-input-equivalents).
-
+For supported Spanish names and values, see [Appendix: Spanish input equivalents](#appendix-spanish-input-equivalents).
 
 ### How the tables describe a teaching offer
 
-Prepare the data in this order:
+A **subject** is what you teach. A **course** is one offering of that subject to one student group. Each course has a weekly number of **sessions**, and each session occupies one or more **periods**. For example, two one-period sessions are separate meetings, even if they run back to back. One two-period session is a single meeting that must run continuously.
 
-1. Define the calendar in days and periods; period numbers are positions within each day, while start/end values are clock times.
-2. Register instructors, student groups, and rooms. IDs connect rows across tables; names only label exported results.
-3. Describe each course's group, weekly sessions, duration, room requirements, and daily rules.
-4. Either assign an instructor explicitly or leave staffing open and supply approved instructor–subject pairs.
-5. Add mandatory restrictions in blocks/fixed and optional avoidance costs in preferences. If using reviewed questionnaires, include reception/availability and finish review before solving.
-6. Choose objective weights and instructor gap penalties. These change which feasible timetable is preferred; they do not relax a mandatory rule.
-
-A subject identifies teaching content, a course is an offering of that subject to one group, a session is one weekly meeting, and a period is the indivisible calendar unit occupied by a meeting. One duration-two session uses two consecutive periods. Two separate duration-one sessions remain distinct meetings, even when arranged consecutively.
-
-
+Prepare the calendar first, then enter instructors, groups, rooms, and courses. Once those IDs exist, use them to specify staffing, restrictions, and preferences. If you collect questionnaire responses, complete the review before solving.
 
 <a name="core-tables"></a>
 
 ### Core tables
 
-| Table | Required columns | Other columns and defaults |
+| Table | Required columns | Optional columns and rules |
 | --- | --- | --- |
-| `days` | `day` | `order` follows row order when left blank throughout. Otherwise give each day a distinct number. |
-| `periods` | `period`, `start`, `end` | Number from 1 without gaps. Use equal-length periods and times in `HH:MM`. Leave clock breaks between periods as needed. |
-| `instructors` | `id` | `name`, `max_daily` defaults to the number of periods, `min_weekly` defaults to 0, `max_weekly` defaults to the number of weekly slots, `active` defaults to 1, `gap_penalty` defaults to 0 and `allow_no_response` defaults to 0. |
-| `groups` | `id`, `size` | `name`, `max_daily` defaults to the number of periods. A group represents a cohort whose courses may not overlap. |
-| `rooms` | `id`, `capacity`, `type` | `name`. Use consistent names for types such as `lab` and `classroom`. |
-| `courses` | `id`, `group`, `sessions`, `duration` | `name`, `subject`, `instructor`, `room_type`, `distinct_days`, `max_daily`, `consecutive`, `min_block`. See below. |
+| `days` | `day` | Leave `order` blank for every day to use row order, or give each day a distinct order number. |
+| `periods` | `period`, `start`, `end` | Number periods from `1` without gaps. Use equal-length periods and `HH:MM` clock times. A break may separate two numbered periods. |
+| `instructors` | `id` | `name`, `min_weekly`, `max_weekly`, `max_daily`, `active`, `gap_penalty`, `allow_no_response`. Defaults are given below. |
+| `groups` | `id`, `size` | `name`, `max_daily`. A group is a cohort that attends its courses together. |
+| `rooms` | `id`, `capacity`, `type` | `name`. Use consistent room types, such as `lab` or `classroom`. |
+| `courses` | `id`, `group`, `sessions`, `duration` | `name`, `subject`, `instructor`, `room_type`, `distinct_days`, `max_daily`, `consecutive`, `min_block`. |
 
-Each course is one offering for one group. A subject can appear in several offerings. Enter `sessions` per week and `duration` in whole periods per session. Supply `subject` for open staffing and leave `instructor` blank. A filled `instructor` fixes staffing for that course. If both the instructor is fixed and the subject is blank, the course ID is used as the subject. `room_type` defaults to `*` (all types). Room capacity still applies. Use `0` or `1` for switches.
+**Loads and resources.** Enter `sessions` as meetings per week and `duration` as periods per meeting. Teaching loads count occupied periods, so two sessions of duration `2` contribute four periods per week. For instructors, groups, and courses, `max_daily` defaults to the number of periods in a day. Instructor `min_weekly` defaults to `0` and `max_weekly` to the total number of weekly slots.
 
-| Course field | Rule |
+An instructor, group, or room can participate in only one meeting at a time. Each room must fit the group and match the course’s `room_type`, which defaults to `*` for any type. A multi-period session must also be continuous in clock time: if period 2 ends at `10:00` and period 3 starts at `11:00`, a session cannot span them.
+
+**Instructor options.** `active` defaults to `1`. Set it to `0` to exclude an instructor from both open and fixed staffing. `allow_no_response` defaults to `0`. If you enable it, the reviewed-intake exception requirements still apply. Use `0` or `1` for switches.
+
+**Course rules.** Fill in `instructor` to assign that instructor to the course. If `subject` is blank for a fixed assignment, CourseGrid uses the course ID as the subject. For open staffing, leave `instructor` blank and enter a `subject` with at least one approved instructor.
+
+| Course field | Effect |
 | --- | --- |
-| `distinct_days` | Default 0. A value of 1 allows at most one session of this course on each day. |
-| `max_daily` | Defaults to the number of periods in a day. Counts occupied periods, including every period in a multi-period session. |
-| `consecutive` | Default 0. A value of 1 requires all meetings of the course on any occupied day to form one block in one room. A clock break splits a block. |
-| `min_block` | Default 0. A positive value activates the one-block, one-room rule and requires that many periods on each occupied day. Empty days are allowed. |
-
-Instructor and group loads count occupied periods. Thus two duration-two sessions contribute four weekly periods. Instructor min_weekly/max_weekly bound the weekly total; max_daily bounds a single day's occupied periods. A group may attend at most one meeting at a time, as may an instructor or a room. Room capacity must be at least the group's size.
-
-A duration-two meeting needs adjacent clock times: a period ending at 10:00 cannot continue into a period starting at 11:00. The consecutive/min_block rules likewise require an unbroken, same-room daily block. Distinct_days restricts the number of sessions per day, whereas max_daily limits their combined duration. An inactive instructor is excluded, and a course cannot be fixed to an inactive instructor.
+| `distinct_days` | Set to `1` to allow at most one session of this course per day. Default `0`. |
+| `max_daily` | Limits the total periods this course may occupy in one day. A two-period session counts as two. |
+| `consecutive` | Set to `1` to require all sessions of this course on the same day to form one uninterrupted block in one room. Default `0`. |
+| `min_block` | A positive value requires the same uninterrupted, single-room block and sets its minimum length in periods. Days without a meeting are allowed. Default `0`. |
 
 ### Staffing, hard blocks and preferences
 
-| Table | Columns and interpretation |
-| --- | --- |
-| `subjects` | Optional catalog with `id`, `name` and `semester`. If supplied, it must contain the subjects used by courses and eligibility rows. Without it, course subject IDs form the catalog. |
-| `eligibility` | `instructor`, `subject`, `rank`, `status`, `experience`, `response_id`. The subject preference rank determines the staffing cost, as explained below. In direct mode, a blank status defaults to `APPROVED`. `REJECTED` excludes a pair from open staffing. `experience` may be `YES`, `NO` or `UNDECLARED` and is metadata. |
-| `blocks` | `entity`, `id`, `day`, `period`. Any blocked occupied period rules out the placement. Day and period selectors can be individual values, `*` or inclusive ranges such as `Mon-Wed` and `2-4`. Overlapping ranges combine. |
-| `fixed` | `course`, `session`, `day`, `period`, `room`. `period` is a required start. Use a session number (1 through the number of sessions) or `*` to address every session. Blank day or `*` allows any day. Blank room allows any eligible room. A wildcard rule and a numbered rule both apply to that session. |
-| `preferences` | `entity`, `id`, `day`, `period`, `penalty`. Day and period may be individual or `*`. Each matching occupied period adds the integer penalty. Distinct matching rules and reviewed avoidance charges add. |
-| `settings` | `key`, `value`. Set `subject_weight` (default 1), `time_weight` (1) or `avoidance_penalty` (3). Each takes an integer from 0 to 1000. |
+| Table | Columns | Use |
+| --- | --- | --- |
+| `subjects` | `id`, `name`, `semester` | Optional catalog. If supplied, it must include every subject referenced in `courses` or `eligibility`. If omitted, CourseGrid uses the subject IDs from `courses`. |
+| `eligibility` | `instructor`, `subject`, `rank`, `status`, `experience`, `response_id` | Records instructor–subject pairs. In direct input, a blank `status` defaults to `APPROVED`. `experience` accepts `YES`, `NO`, or `UNDECLARED` and has no effect on assignment cost. |
+| `blocks` | `entity`, `id`, `day`, `period` | Forbids a placement that occupies any matching period. Day and period selectors also accept inclusive ranges such as `Mon-Wed` and `2-4`. |
+| `fixed` | `course`, `session`, `day`, `period`, `room` | Requires a start `period`. Enter a session number from `1` through the course’s session count, or `*` for every session. A blank day or `*` allows any day. A blank room allows any eligible room. Wildcard and numbered rules both apply when they match the same session. |
+| `preferences` | `entity`, `id`, `day`, `period`, `penalty` | Adds an avoidance penalty from `0` to `1000` for each matching occupied period. Use individual days and periods or `*`. |
+| `settings` | `key`, `value` | Sets `subject_weight` (default `1`), `time_weight` (default `1`), or `avoidance_penalty` (default `3`). Each accepts an integer from `0` to `1000`. Omitted keys keep their defaults. |
 
-Scope a block or preference to `global` with ID `*`, or to a specific `instructor`, `group`, `course` or `room`. Blank day or period means all for these two tables. A period-3 block rules out both a one-period session starting in period 3 and a two-period session starting in period 2 that occupies period 3. A room fixed explicitly must still fit the group, match the requested type and be available for the whole session.
+For `blocks` and `preferences`, use `entity=global` with `id=*` to cover everyone, or specify an `instructor`, `group`, `course`, or `room` and its ID. A blank `day` or `period` has the same effect as `*`. A block on period `3` rules out any meeting that occupies it, including a two-period meeting that starts in period `2`.
 
 #### Subject preference rank
 
-`rank` records how strongly an instructor prefers to teach a particular **subject**. It belongs to an instructor–subject pair in `eligibility`: **1 is the highest preference**, and larger numbers indicate lower preferences. It is not an instructor's seniority, teaching experience, qualification score, or position in the timetable.
+In `eligibility`, `rank` records an instructor’s preference for a subject. Enter an integer from `1` (highest preference) through `6`. Each assigned course contributes `rank - 1` to `subject_cost`, regardless of how many sessions it has. For example, a rank of `3` costs `2` per course, or `4` toward the objective when `subject_weight=2`.
 
-The input schema accepts integer ranks from **1 through 6**. Each selected course assignment contributes `rank - 1` to `subject_cost`:
+| Staffing decision | How CourseGrid uses eligibility and rank |
+| --- | --- |
+| **Open assignment** | Only approved pairs are eligible. The solver may choose a lower-ranked instructor to satisfy a hard rule or improve the total objective. |
+| **Fixed assignment with an eligibility row** | The course assignment authorizes the pair for that course, even if its status is `REJECTED`. CourseGrid uses the recorded rank. |
+| **Fixed assignment without an eligibility row** | The assignment has a staffing cost of `5`. |
 
-| Rank | Meaning | Staffing cost per assigned course |
-| --- | --- | ---: |
-| `1` | First preference | 0 |
-| `2` | Second preference | 1 |
-| `3` | Third preference | 2 |
-| `4` | Fourth preference | 3 |
-| `5` | Fifth preference | 4 |
-| `6` | Sixth preference | 5 |
-
-The objective multiplies this cost by `subject_weight` (default `1`). For example, if I1 has rank 1 for S1 and I2 has rank 3, assigning an S1 course to I1 adds zero staffing cost; assigning it to I2 adds 2. With `subject_weight=2`, those objective contributions become 0 and 4. The charge applies **once per course assignment**, not once per weekly session. Several courses of the same subject each contribute their own assignment cost.
-
-Rank is a preference penalty, not a mandatory assignment rule. The optimizer considers it together with time preferences, idle-period penalties, availability, teaching loads, and all other constraints. A lower-ranked instructor can therefore be selected when this is necessary for feasibility or improves the total objective. A rank-1 pair still needs approval for open staffing; a `REJECTED` pair is excluded regardless of its rank.
-
-A blank rank is treated as `1`. For explicitly fixed staffing, the course assignment authorizes the pairing: its recorded rank is used even if its eligibility status is rejected; if no instructor–subject row exists, the assignment has staffing cost 5. Other scheduling constraints and review requirements still apply.
-
-The English and Spanish questionnaires both offer **up to five subject choices**, producing ranks 1–5 in choice order. Rank 6 is supported by the input schema but is not an additional questionnaire choice. The `experience` response is separate metadata and does not change the rank cost. Review the captured ranks and approval decisions before solving.
+A **blank rank in an existing row** defaults to `1`, giving a cost of `0`. Both questionnaires offer up to five subject choices and assign ranks `1`–`5` in choice order. Rank `6` is available for direct input. Review the captured ranks and approval decisions before solving.
 
 #### Time avoidance, gaps, and the total objective
 
-- **Time preference means avoidance:** each preferences row assigns an integer penalty from 0 to 1000 to matching occupied periods. A larger penalty makes a placement less desirable but still allowed; use blocks to forbid it.
-- **Duration matters:** a penalty of 2 on every Wednesday period costs 4 for a duration-two Wednesday meeting. The cost is charged per occupied period, unlike the rank cost charged per course assignment.
-- **Reviewed avoidance:** a PREFERENCE decision in availability adds avoidance_penalty (default 3) for that instructor/day/period. AVAILABLE adds no charge, and BLOCK prohibits teaching there.
-- **Gap:** an instructor's unoccupied numbered period between their first and last meetings on the same day. Empty periods before the first or after the last meeting do not count. A blocked period still counts if it lies between meetings; an unnumbered clock break is not an extra period.
-- **Gap penalty:** instructors.gap_penalty is the cost per such idle period, default 0. Zero permits cost-free gaps without hiding their count.
-- **Gap tradeoff:** moving a meeting to a less-preferred time can remove gaps. The solver compares the resulting avoidance cost with the saved gap charge, subject to every hard rule.
-
-The minimization objective is:
+CourseGrid minimizes the following cost across feasible timetables:
 
 ```text
 subject_weight × subject_cost + time_weight × time_cost + gap_cost
 ```
 
-Here subject_cost sums rank penalties once per assigned course, time_cost sums explicit and reviewed avoidance penalties over occupied periods, and gap_cost sums each instructor's gap count multiplied by their gap_penalty. Subject/time weights default to 1; setting either weight to 0 removes that component's influence, not its associated eligibility or availability constraints. All three settings keys and instructor gap penalties accept integers from 0 to 1000. summary.json reports raw costs, weights, the idle-period count, and the final objective; the audit recomputes them from the timetable.
+- **Subject cost** counts the rank penalty once per assigned course.
+- **Time cost** adds all matching avoidance penalties for each occupied period. A two-period Wednesday meeting costs `4` if each period has a penalty of `2`. In reviewed `availability`, `PREFERENCE` adds `avoidance_penalty` for that instructor, day, and period. `AVAILABLE` adds no charge. `BLOCK` prohibits the placement.
+- **Gap cost** counts each instructor’s idle periods and multiplies that count by the instructor’s `gap_penalty` (integer `0`–`1000`, default `0`). An idle period is an unoccupied numbered period between the instructor’s first and last meetings on the same day. For example, teaching in periods `2` and `4` leaves one idle period, even if period `3` is blocked. Unnumbered clock breaks add no idle periods.
+
+Moving a meeting to a less-preferred time can improve the objective if the gap cost saved exceeds the added weighted time cost. Setting a weight to `0` removes that cost’s influence while all hard rules still apply. An instructor with `gap_penalty=0` still has an idle-period count.
+
+`summary.json` reports the raw costs, weights, idle-period count, and final objective. The audit recalculates these values from the timetable.
 
 #### Empty sheets and combined rules
 
-- A header-only blocks or preferences sheet adds no explicit rules. It does not erase reviewed availability decisions.
-- A header-only settings sheet uses the defaults documented above. A filled settings row sets its named value; omitted keys keep their defaults.
-- Explicit blocks and reviewed BLOCK decisions combine. Matching explicit preference rows and reviewed avoidance charges add, rather than replace each other.
-- Fixed placement/staffing rules remain subject to availability, eligibility exceptions, loads, room requirements, and clock continuity. A preference never authorizes a blocked placement.
-- Keep headers on optional empty sheets. Do not add an empty subjects catalog unless you will populate it: once supplied, it must contain the subjects used in courses and eligibility.
-- Empty reception/availability sheets are different: their presence enables reviewed intake, so missing responses and unresolved decisions can prevent validation. Use the shared template without adding review sheets when questionnaire review is not intended.
+Keep the headers on any optional sheet you include. Header-only `blocks` and `preferences` sheets add no explicit rules, and a header-only `settings` sheet uses the defaults. Omit `subjects` unless you can supply the required catalog.
 
+Include `reception` and `availability` when using reviewed intake. Their presence enables review checks even if the sheets contain only headers, so missing responses or unresolved decisions can prevent validation. For direct input, use a template without adding review sheets.
 
+Explicit blocks and reviewed `BLOCK` decisions both apply. At an allowed time, matching explicit and reviewed avoidance penalties add together. Fixed assignments and placements must still satisfy the applicable review requirements, teaching loads, room capacity and type, availability for the full session, and clock continuity.
 
 <a name="create-a-google-form-for-instructor-intake"></a>
 <a name="create-a-google-form-for-instructor-intake-link-2"></a>
 <a name="create-a-google-form-for-instructor-intake-link-3"></a>
 
-## Create a Google Form for instructor intake
+## Create a Google Form for instructor intake (optional)
 
-The intake scripts create a linked Google Form in English or Spanish. The administrative menu uses English. Either template’s worksheet names and headers are supported; review dropdown labels follow the setup language. Download the reviewed workbook as an Excel file for CourseGrid Studio. The [input reference](#input-reference-link-2) defines the scheduler fields and status codes.
+Use a Google Form to collect instructors’ availability and subject requests. Review their responses in the linked administrative Google Sheet, then export the workbook to CourseGrid Studio.
 
 ### Administrative workbook and worksheet requirements
 
-The administrative spreadsheet is the **native Google Sheets document containing the teaching-offer tables**, with Apps Script opened from that same document. It is not the Google Form, a standalone script project, or only the raw form-response tab.
-
-
+The **administrative spreadsheet** is the Google Sheets document that contains your teaching offer. Open Apps Script from this spreadsheet so the scripts can access its tables and add the **CourseGrid Studio** menu.
 
 <a name="choose-a-template"></a>
 <a name="choose-a-template-link-2"></a>
@@ -426,72 +267,65 @@ The administrative spreadsheet is the **native Google Sheets document containing
 
 ### Choose a template
 
-| Template | Starting workbook |
+Both templates contain the same sample offer and validate without edits. Either works with an English or Spanish questionnaire.
+
+| Template | Contents |
 | --- | --- |
-| [template.xlsx](examples/template.xlsx) | English worksheet names and column headers, with a runnable sample offer for direct scheduling or questionnaire intake. |
-| [template_spanish.xlsx](examples/template_spanish.xlsx) | Spanish worksheet names and column headers for the same scheduling workflow. Sample IDs, day and room-type labels, numeric defaults, and wildcards remain unchanged. |
+| [template.xlsx](examples/template.xlsx) | English worksheet names and column headers. |
+| [template_spanish.xlsx](examples/template_spanish.xlsx) | Spanish worksheet names and column headers. Sample IDs, day labels, room types, numeric defaults, and wildcards match the English template. |
 
-Both generated workbooks contain the same runnable minimal offer and validate without edits. Copy one, then replace its synthetic data with your own before setting up a real offer; the [questionnaire trial](#questionnaire-trial-with-the-shared-template) describes the included sample. Either template works with either questionnaire setup function. The setup function selects the questionnaire and review dropdown language independently of browser or Google Account language.
+Keep the sample data for the [questionnaire trial](#questionnaire-trial-with-the-shared-template). For a real offer, replace it with your department’s data.
 
-For the complete capture-to-scheduling workflow, retain these worksheet groups:
-
-| Worksheets | Requirement |
+| Worksheets | What to prepare |
 | --- | --- |
-| days, periods, instructors, groups, rooms, courses | Six core scheduling sheets; populate before using the full workflow. See [Core tables](#core-tables) for required and optional columns. |
-| reception, availability, eligibility | Managed review sheets; setup creates missing sheets or initializes entirely empty ones. Existing populated sheets must have exactly the headers below in any order, without extra columns. Existing Spanish headers are also accepted; use the canonical header sets below when creating sheets manually. |
-| subjects | Optional subject catalog. If present, it needs nonempty, distinct id values; name/semester are optional. Otherwise subjects come from courses.subject, falling back to the course id. |
-| blocks, fixed, preferences, settings | Optional scheduling rules/weights. Their column definitions are in Staffing, hard blocks and preferences above. These sheets are not created by form setup. Retain them when importing/exporting an offer that uses them. |
-| Linked raw form-response tab | Created by Google Forms when linked. Do not create or rename this tab as reception; synchronization derives reviewed tables from the linked form's responses. |
+| `days`, `periods`, `instructors`, `groups`, `rooms`, `courses` | Populate all six before scheduling. See [Core tables](#core-tables) for their columns. |
+| `subjects` | Optional catalog. Give each subject a unique, nonempty `id`. `name` and `semester` are optional. If you omit the catalog, setup reads `courses.subject` and uses the course ID when the subject is blank. |
+| `reception`, `availability`, `eligibility` | Setup creates missing review sheets and initializes empty ones. If a sheet already contains data, it must have the complete header set shown below. Column order may vary, and Spanish headers are accepted. |
+| `blocks`, `fixed`, `preferences`, `settings` | Keep any optional rules and weights your offer uses. Form setup leaves these sheets to the coordinator. See the [input reference](#input-reference-link-2). |
+| Raw form-response tab | Google Forms creates this tab when it links the form. Keep it separate from `reception`. |
 
-Questionnaire setup itself reads instructors (id; optional name/active), days (day; optional order), periods (period/start/end), and either subjects (id; optional name) or courses (id; optional subject). It does not validate the full groups/rooms/course scheduling schema, so a successful form setup is not proof that the offer is ready to solve. The six-core-sheet requirement above applies to the final CourseGrid input.
+**Form setup reads a subset of the scheduling data.** It uses `instructors` (`id`, optionally `name` and `active`), `days` (`day`, optionally `order`), `periods` (`period`, `start`, `end`), and either `subjects` or `courses`. Validate the exported workbook in CourseGrid Studio to check the complete offer.
 
-The review sheets require these complete header sets for Apps Script, even though some columns are optional for a direct optimizer import:
+If you prepare review sheets manually, use these exact header sets or their supported Spanish equivalents. Extra columns are not supported.
 
-| Worksheet | Exact header set |
+| Review sheet | Required Apps Script headers |
 | --- | --- |
-| reception | instructor, status, response_id, date, detail, allow_duplicate_subjects, errors |
-| availability | instructor, day, period, decision, response_id, answer |
-| eligibility | instructor, subject, rank, status, experience, response_id |
-
-
+| `reception` | `instructor`, `status`, `response_id`, `date`, `detail`, `allow_duplicate_subjects`, `errors` |
+| `availability` | `instructor`, `day`, `period`, `decision`, `response_id`, `answer` |
+| `eligibility` | `instructor`, `subject`, `rank`, `status`, `experience`, `response_id` |
 
 <a name="set-up-the-questionnaire"></a>
 
 ### Set up the questionnaire
 
-| Step | Where | Action |
-| --- | --- | --- |
-| 1. Import | New blank Google Sheets document → File → Import → Upload | Select the workbook from [Choose a template](#choose-a-template-link-4). Choose Replace spreadsheet **only in this blank document** and import all tabs. If opening an Excel file directly from Drive, use File → Save as Google Sheets instead. |
-| 2. Check data | Administrative spreadsheet | Check the sheet names and headers above. For a new offer, replace the synthetic rows in the six core tables with your data. Keep IDs consistent and period times in HH:MM format. |
-| 3. Add scripts | Same spreadsheet → Extensions → Apps Script → Editor  | Name the project: CourseGrid Studio. Create two script files named Intake and Review, then paste the contents of [Intake.gs](forms/Intake.gs) and [Review.gs](forms/Review.gs). The editor supplies the .gs extension. Replace existing contents rather than creating duplicate functions. |
-| 4. Enable Sheets service | Apps Script editor → Editor → Services → + (Add a service) | Select Google Sheets API / Sheets API, version v4, identifier Sheets, and click Add. Skip if already listed. Setup and synchronization need this service to apply review dropdowns; synchronization also writes the review sheets together. The scripts do not enable it automatically. |
-| 5. Create form | Apps Script function selector | Return to Intake and select `setupIntake`. For Spanish, select `setupIntakeSpanish`. Click **Run** and authorize the requested access to Google Forms and Google Sheets. Do not use `onOpen` as the setup function. |
-| 6. Publish | Form edit link in the execution log | Check respondent access, publish the form, and open its respondent link. Reopen the administrative spreadsheet to see CourseGrid Studio → Show form links. |
-| 7. Test and review | Respondent form, then administrative spreadsheet | Submit a trial response, then choose **CourseGrid Studio → Sync responses**. Follow [Review the responses](#review-the-responses); the [questionnaire trial](#questionnaire-trial-with-the-shared-template-link-2) supplies sample data. |
-| 8. Export and validate | Google Sheets, then CourseGrid Studio | Follow [Export the reviewed input](#export-the-reviewed-input) to download, validate, and solve the completed workbook. |
+1. **Import the workbook.** Open a **new, blank** Google Sheet and choose **File → Import → Upload**. Select your workbook and choose **Replace spreadsheet** to import all tabs into the blank document. If you opened the Excel workbook directly from Drive, choose **File → Save as Google Sheets** instead.
+2. **Check the offer.** Confirm that the spreadsheet contains the intended instructors, calendar, and subjects. Use consistent IDs and enter period times in `HH:MM` format.
+3. **Add the scripts.** From that spreadsheet, choose **Extensions → Apps Script** and name the project `CourseGrid Studio`. In **Editor**, create two script files named `Intake` and `Review`. Paste the contents of [Intake.gs](forms/Intake.gs) and [Review.gs](forms/Review.gs) into the corresponding files. The editor adds `.gs` automatically. If the files already exist, replace their contents to avoid duplicate functions.
+4. **Enable the Sheets service once.** In **Editor → Services**, click **+**, select **Google Sheets API**, choose version `v4` with identifier `Sheets`, and click **Add**. Skip this step if `Sheets` is already listed. Setup uses the service to apply review dropdowns, and synchronization uses it to update the review sheets together.
+5. **Choose the questionnaire language.** In the Apps Script function selector, choose `setupIntake` for English or `setupIntakeSpanish` for Spanish. Click **Run** and authorize access to Google Forms and Google Sheets. This choice sets the questionnaire and review dropdown language for either template. The administrative menu remains in English.
+6. **Publish and test.** Open the form’s edit link from the execution log, check respondent access, and publish the form. Open the respondent link and submit a [trial response](#questionnaire-trial-with-the-shared-template-link-2). Return to the administrative spreadsheet and reload it. The **CourseGrid Studio** menu appears in the top menu bar. Use **Show form links** to retrieve the links later.
 
-References: [Excel import/conversion](https://support.google.com/docs/answer/9331167?hl=en), [Sheets service setup](https://developers.google.com/apps-script/guides/services/advanced), [authorization](https://developers.google.com/apps-script/guides/services/authorization), and [automatic onOpen menu](https://developers.google.com/apps-script/guides/triggers#onopene).
-
+Google references: [Import or convert an Excel file](https://support.google.com/docs/answer/9331167?hl=en) · [Enable a service](https://developers.google.com/apps-script/guides/services/advanced) · [Authorize a script](https://developers.google.com/apps-script/guides/services/authorization) · [How the menu appears on open](https://developers.google.com/apps-script/guides/triggers#onopene)
 
 ### Questions generated by the script
 
-| Form element | Values and purpose |
+| Form item | What the instructor enters |
 | --- | --- |
-| Instructor | Required dropdown drawn from active rows of `instructors`. Each option shows the ID and the name when present. |
-| Availability grid | One required multiple-choice grid per day in `days`. Each row shows a period and its time interval. |
-| Subject request | Up to five optional subject choices. The first choice has rank 1 and the fifth has rank 5. Each subject appears at most once in a valid response. |
-| Teaching experience | Optional for each requested subject: English choices are `YES`, `NO`, `UNDECLARED`; Spanish choices are `Sí, la he impartido`, `No la he impartido`, `Sin declarar`. Synchronization records `YES`, `NO` or `UNDECLARED` for the coordinator in either language. |
-| Notes | Optional comments for the coordinator. Read them in the linked responses tab. |
+| Instructor | Selects their ID from the required dropdown. It lists active instructors and displays names when available. |
+| Availability | Answers one required grid per day. Each row shows a period and its start and end times. |
+| Subject requests | Selects up to five different subjects in preference order. The first choice receives rank `1`, the fifth rank `5`. |
+| Teaching experience | Optionally records experience for each requested subject. English choices are `YES`, `NO`, and `UNDECLARED`. Spanish choices are `Sí, la he impartido`, `No la he impartido`, and `Sin declarar`. Both versions store `YES`, `NO`, or `UNDECLARED`. |
+| Notes | Optionally leaves comments for the coordinator. Read them in the raw form-response tab. |
 
-| English form | Spanish form | Value in `availability.answer` |
+Availability answers are stored in English for both questionnaire languages. The coordinator records the scheduling decision separately during review.
+
+| English answer | Spanish answer | Stored `availability.answer` |
 | --- | --- | --- |
 | Available | Disponible | `Available` |
 | Prefer to avoid | Prefiero evitarlo | `Prefer to avoid` |
 | Unavailable | No disponible | `Unavailable` |
 
-Run the setup function for the linked form's language again to refresh instructor and subject choices and reapply dropdowns to existing and future review rows. To update an existing script project, replace both script files in step 3 and rerun its setup function, then **Sync responses**. Preserve the document properties, linked form, raw responses, and review sheets. The workbook stores its form language, question IDs and period grid; start with a new intake workbook for a different calendar or questionnaire language.
-
-
+**Updating an existing questionnaire.** Rerun its original setup function to refresh instructor and subject choices and reapply dropdowns to existing and future review rows. When updating the scripts, replace both files first, rerun setup, then choose **Sync responses**. Keep the document properties, linked form, raw responses, and review sheets. Use a new intake workbook when changing the calendar or questionnaire language because the workbook stores the language, question IDs, and period grid.
 
 <a name="review-the-responses"></a>
 <a name="review-the-responses-link-2"></a>
@@ -500,69 +334,48 @@ Run the setup function for the linked form's language again to refresh instructo
 
 ### Review the responses
 
-After **CourseGrid Studio → Sync responses**, review the administrative spreadsheet in this order. Use the dropdowns between synchronization runs; setup and synchronization apply them to existing and future review rows.
-
-| Editable field | English dropdown | Spanish dropdown | Coordinator decision |
-| --- | --- | --- | --- |
-| availability.decision | PENDING, AVAILABLE, PREFERENCE, BLOCK | PENDIENTE, DISPONIBLE, PREFERENCIA, BLOQUEO | Compare the respondent's answer with the scheduling needs: AVAILABLE adds no restriction or charge, PREFERENCE adds the configured avoidance charge, and BLOCK prohibits teaching. |
-| eligibility.status | PENDING, APPROVED, REJECTED | PENDIENTE, APROBADO, RECHAZADO | Approve or reject each requested instructor–subject pair; open staffing can select only approved pairs. |
-| reception.allow_duplicate_subjects | 0, 1 | 0, 1 | Leave blank or choose 0 normally; choose 1 only for a reviewed [duplicate-subject exception](#where-to-set-allow_duplicate_subjects). |
-
-1. **Check reception.** Each active instructor has a row. Generated status OK means capture checks passed, NO_RESPONSE means no current submission, and ERROR identifies problems in errors. Request a submission or correction as needed. Record coordinator notes in detail (free text).
-2. **Review availability.** Choose a final decision for every instructor, day, and period. PENDING / PENDIENTE is an introductory state, not a final availability decision.
-3. **Review eligibility.** Check the requested subject and rank, then approve or reject it. Preserve administrative rows whose response_id is MANUAL. The fixed-staffing exception for pending eligibility is described in [Reviewed intake](#reviewed-intake).
-
-Keep generated response IDs, dates, reception status/errors, answers, ranks, and experience under script control. Reception OK is a capture result, not approval of a subject or availability slot. Synchronization retains decisions for an unchanged response revision and preserves manual eligibility pairs. New or edited submissions reset their response-based decisions to PENDING / PENDIENTE; deleted or superseded responses are removed from the current review tables. Repeating setup or synchronization does not duplicate current records. Existing canonical English decisions remain readable in Spanish workflows.
-
-The displayed Spanish choices normalize to the same scheduling inputs as English, including when setupIntakeSpanish is used with template.xlsx. CSV and manual workbook input can still use the codes in the [input reference](#input-reference-link-3) and [Spanish equivalents](#appendix-spanish-input-equivalents-link-2).
-
-
+In the **administrative Google Sheet**, choose **CourseGrid Studio → Sync responses**. Including `reception` or `availability` enables reviewed intake. Review the tabs below in order before exporting.
 
 <a name="reviewed-intake"></a>
 <a name="reviewed-intake-link-2"></a>
 
-#### Reviewed intake
+| Worksheet | What to review | Ready for export when |
+| --- | --- | --- |
+| 1. `reception` | Check each active instructor. `OK` means capture checks passed. For `ERROR`, read `errors`. For `NO_RESPONSE`, request a submission or check the exception below. Use `detail` for coordinator notes. | Each active instructor has a current `OK` response or meets one of the two exceptions below. |
+| 2. `availability` | Compare each answer with scheduling needs and set `decision` for that instructor, day, and period. | Every instructor with a current response has a final decision for every day and period. Each row carries the current `response_id`. |
+| 3. `eligibility` | Check the subject and rank, then set `status` for the instructor–subject pair. Each row must carry the current `response_id` or `MANUAL`. | Every open course has at least one approved, active instructor with a current response. Only a pair explicitly fixed in `courses` may remain pending. Fixed assignments must still meet availability, load, and placement rules. |
 
-The presence of `reception` or `availability` enables reviewed intake. It is ready for scheduling when:
+**Review dropdowns.** Both fields start at `PENDING` / `PENDIENTE`. Choose a value according to its scheduling effect.
 
-- Every active instructor has a current `OK` response, an authorized [duplicate-subject exception](#where-to-set-allow_duplicate_subjects-link-2), or the no-response exception below.
-- For each instructor with a current response, `availability` covers every day and period with a final decision and the matching `response_id`.
-- Each `eligibility` row uses the current `response_id` or `MANUAL`. Courses with open staffing have at least one approved active instructor with a current response. A `PENDING` eligibility status is allowed only for a pair explicitly fixed in `courses`; fixed staffing remains subject to availability, load, and placement rules.
-
-An instructor who has not submitted a response may teach **only courses explicitly assigned to them**. To use this exception, all four conditions must hold:
-
-- Set `allow_no_response` to `1` on the instructor’s row in `instructors`.
-- Explicitly assign at least one course to the instructor.
-- Leave `availability` free of rows for that instructor.
-- In `reception`, either omit the instructor’s row or set its status to `NO_RESPONSE` and leave `response_id` blank.
-
-
+| Field | English | Spanish | Effect |
+| --- | --- | --- | --- |
+| `availability.decision` | `AVAILABLE` | `DISPONIBLE` | Allows teaching with no penalty from this decision. |
+| | `PREFERENCE` | `PREFERENCIA` | Allows teaching with the configured avoidance penalty. |
+| | `BLOCK` | `BLOQUEO` | Prohibits teaching in that period. |
+| `eligibility.status` | `APPROVED` | `APROBADO` | Makes the pair eligible for open staffing. |
+| | `REJECTED` | `RECHAZADO` | Excludes the pair from open staffing. |
 
 <a name="where-to-set-allow_duplicate_subjects"></a>
 <a name="where-to-set-allow_duplicate_subjects-link-2"></a>
 
-#### Where to set `allow_duplicate_subjects`
+**Review exceptions**
 
-In `reception`, find the row for the instructor’s current response and use the `allow_duplicate_subjects` dropdown. Forms setup places this field in column F. If the columns have been reordered, locate it by its header. For CSV or manual input, enter the value in the same column in `reception.csv` or the workbook.
-
-| Value | Effect |
+| Exception | When and how to apply it |
 | --- | --- |
-| Blank or `0` | Duplicate subject requests remain capture errors. |
-| `1` | Accept the response if duplicate subject requests are its only capture errors. For each repeated subject, keep the first occurrence, which has the highest priority. |
+| Duplicate subject requests | Use `allow_duplicate_subjects` on the instructor’s **current response row** in `reception` (column F by default). Blank or `0` leaves duplicates as capture errors. Set `1` only when duplicates are the **only** errors. The first, highest-ranked occurrence of each subject is retained. Use the same field for manual workbook or CSV input. |
+| No response | The instructor may teach only explicitly assigned courses. Set `instructors.allow_no_response` to `1`, fix at least one course to the instructor, and leave `availability` free of rows for that instructor. In `reception`, either omit the instructor’s row or use `NO_RESPONSE` with a blank `response_id`. |
 
+**When you sync again.** Unchanged responses keep their decisions. New or edited responses start pending, and deleted or superseded responses leave the current review tables. Repeated setup and synchronization preserve `MANUAL` eligibility pairs without duplicating records. Leave generated IDs, dates, reception statuses and errors, answers, ranks, and experience under script control.
 
+Spanish workflows also accept existing English decisions. For CSV or manual entry, see the [input reference](#input-reference-link-3) and [Spanish equivalents](#appendix-spanish-input-equivalents-link-2).
 
 <a name="export-the-reviewed-input"></a>
 
 ### Export the reviewed input
 
-1. **Check readiness.** Complete [Review the responses](#review-the-responses-link-2) and the [reviewed-intake requirements](#reviewed-intake-link-2).
-2. **Download the workbook.** In Google Sheets, choose **File → Download → Microsoft Excel (.xlsx)**. Keep the reviewed sheets and their current response IDs together in the same workbook.
-3. **Validate and solve.** Launch CourseGrid Studio, click **Excel**, select the downloaded workbook, and click **Validate**. Resolve reported input errors in the administrative spreadsheet, download again, and repeat validation. Once the status is VALIDATED, choose a **Results folder** and click **Solve**. Check the solver status, objective value, and audit results.
-
-The catalog below describes each synthetic example and its expected results.
-
-
+1. After completing the [reviewed-intake checks](#reviewed-intake-link-2), choose **File → Download → Microsoft Excel (.xlsx)** in Google Sheets. Export the whole workbook so the review sheets and current response IDs stay together.
+2. In CourseGrid Studio, click **Excel**, open the downloaded workbook, and click **Validate**. If validation reports errors, correct them in the administrative Google Sheet, download a fresh copy, and validate again.
+3. When the status is `VALIDATED`, choose a writable **Results folder** and click **Solve**. Check the solver status, objective value, and audit result.
 
 <a name="complete-example-and-template-catalog"></a>
 <a name="complete-example-and-template-catalog-link-2"></a>
@@ -570,189 +383,209 @@ The catalog below describes each synthetic example and its expected results.
 
 ## Complete example and template catalog
 
-The preceding sections define the input fields, objective, and questionnaire review process. This catalog applies them progressively: staffing, resources, the gap tradeoff, infeasibility, encoding comparison, and a questionnaire trial using the shared template. All distributed data is synthetic.
+All files in [examples/](examples/) use synthetic data. The experiment runner covers the Excel workbooks numbered 01–05. The CSV example, workbook 06, and both templates can be run separately.
 
-- Workbooks and the shared template are in [examples/](examples/).
-- Commands assume the repository root and an available `coursegrid-studio` command; choose a fresh output directory each time.
-- Desktop users open the same input with **Excel** or **CSV folder**, then use **Validate** and **Solve**.
-- Inspect `summary.json` for costs and audit, and timetable.xlsx or timetable.html for the actual placement. A missing timetable is expected for an infeasible input.
+| Input | What it demonstrates |
+| --- | --- |
+| [01-start.xlsx](examples/01-start.xlsx) | Choose an instructor and meeting time using subject ranks and time preferences. |
+| [01-start-csv/](examples/01-start-csv/) | Run the same offer from CSV tables. |
+| [02-resources.xlsx](examples/02-resources.xlsx) | Combine room capacity, teaching loads, fixed starts, and consecutive sessions. |
+| [03-gap-off.xlsx](examples/03-gap-off.xlsx) | Count instructor gaps with no charge for idle periods. |
+| [04-gap-on.xlsx](examples/04-gap-on.xlsx) | Compare the cost of an avoided time slot with the cost of instructor gaps. |
+| [05-infeasible.xlsx](examples/05-infeasible.xlsx) | Diagnose a conflict between a fixed session and instructor availability. |
+| [06-paired-offer.xlsx](examples/06-paired-offer.xlsx) | Compare grouped and labelled encodings on the same offer. |
+| [template.xlsx](examples/template.xlsx) | Start with English worksheet names and headers. |
+| [template_spanish.xlsx](examples/template_spanish.xlsx) | Start with Spanish worksheet names and headers for the same sample offer. |
 
-| Input | Learning objective | Included in experiment runner? |
+**Running the examples.** In the desktop app, open a workbook with **Excel** or a CSV directory with **CSV folder**, then click **Validate** and **Solve**. Run the commands below from the repository root and use a new output directory each time. Read `summary.json` for status, costs, and audit results. Open `timetable.xlsx` or `timetable.html` to inspect the schedule.
+
+### 01: Staffing and time preferences
+
+`INTRO` needs one Monday period to teach subject `S1` to group `G1` (16 students) in classroom `R1` (capacity 24). The solver can choose either instructor and either period, 08:00–09:00 or 09:00–10:00.
+
+| Instructor | Rank for `S1` | Staffing cost after weighting | Time preference |
+| --- | ---: | ---: | --- |
+| `I1` | 1 | 0 | Penalty of 3 in period 1 |
+| `I2` | 2 | 2 | No time penalty |
+
+With `subject_weight=2`, assigning `I1` to period 2 avoids both costs. The Excel and CSV inputs represent the same offer and should both return `OPTIMAL`, objective `0`, with a passed audit.
+
+```bash
+coursegrid-studio solve --input user-guide/examples/01-start.xlsx \
+  --output experiments/output/start-excel
+coursegrid-studio solve --input user-guide/examples/01-start-csv \
+  --output experiments/output/start-csv
+```
+
+### 02: Resources, fixed rules, and clock breaks
+
+The calendar runs Monday through Wednesday. Periods 1–2 run from 08:00 to 10:00 and periods 3–4 from 11:00 to 13:00. A two-period meeting must fit entirely on one side of the break. Group `G1` has 18 students and may attend at most two periods per day.
+
+| Course | Rules that determine its placement | Expected timetable |
 | --- | --- | --- |
-| [01-start.xlsx](examples/01-start.xlsx) | Joint instructor and time selection | Yes |
-| [01-start-csv/](examples/01-start-csv/) | Equivalent CSV representation of 01 | No |
-| [02-resources.xlsx](examples/02-resources.xlsx) | Resource, load, fixed-start, and contiguous-block rules | Yes |
-| [03-gap-off.xlsx](examples/03-gap-off.xlsx) | Reviewed availability without gap charges | Yes |
-| [04-gap-on.xlsx](examples/04-gap-on.xlsx) | Trade time avoidance against gap charges | Yes |
-| [05-infeasible.xlsx](examples/05-infeasible.xlsx) | Diagnose a deliberately contradictory fixed rule | Yes |
-| [06-paired-offer.xlsx](examples/06-paired-offer.xlsx) | Compare grouped and labelled encodings | No |
-| [template.xlsx](examples/template.xlsx) | English starting workbook for direct scheduling or either questionnaire language | No |
-| [template_spanish.xlsx](examples/template_spanish.xlsx) | Spanish core worksheet names and headers with the same runnable sample offer | No |
+| `LAB` | Two two-period lab sessions must start in period 1 on different days. Session 2 is fixed to Wednesday in `L1`. Tuesday periods 1–2 are blocked. `L1` seats 24, while `L2` seats 12 and is blocked throughout. `I2` must teach exactly four periods per week. | `I2` teaches in `L1` on Monday and Wednesday, periods 1–2. |
+| `WORK` | `I1` is assigned two one-period sessions. `consecutive=1`, `min_block=2`, and `max_daily=2` require a single two-period block in one room. The first session is fixed to Tuesday period 3 in classroom `R1`. | `I1` teaches in `R1` on Tuesday, periods 3–4. |
 
-### 01: staffing and time preferences, Excel and CSV
-
-- **Calendar:** Monday, with periods 08:00–09:00 and 09:00–10:00.
-- **Resources:** group G1 has 16 students; classroom R1 has capacity 24.
-- **Course:** INTRO needs one duration-one session and has open staffing for subject S1.
-- **Ranks:** I1 has rank 1 and I2 rank 2 for S1; `subject_weight=2` makes their staffing contributions 0 and 2.
-- **Time avoidance:** I1 incurs penalty 3 in period 1. Choosing I1 in period 2 avoids both staffing and time penalties.
-- **Expected result:** OPTIMAL, objective 0, INTRO assigned to I1 in Monday period 2, audit passed.
-- **CSV counterpart:** courses.csv, days.csv, eligibility.csv, groups.csv, instructors.csv, periods.csv, preferences.csv, rooms.csv, and settings.csv represent the corresponding workbook sheets. This tests another import format, not a separate mathematical instance.
+**Expected result:** `OPTIMAL`, objective `5`, no idle periods, and a passed audit. The objective combines a subject cost of `1` with a time cost of `4`: the compulsory Wednesday lab occupies two periods at a penalty of `2` each.
 
 ```bash
-coursegrid-studio validate --input user-guide/examples/01-start.xlsx
-coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output experiments/output/start-excel
-coursegrid-studio validate --input user-guide/examples/01-start-csv
-coursegrid-studio solve --input user-guide/examples/01-start-csv --output experiments/output/start-csv
+coursegrid-studio solve --input user-guide/examples/02-resources.xlsx \
+  --output experiments/output/resources
 ```
 
-### 02: resources, fixed rules, and clock breaks
+### 03 and 04: Reviewed availability and instructor gaps
 
-- **Calendar:** Monday–Wednesday; periods 08:00–09:00, 09:00–10:00, 11:00–12:00, and 12:00–13:00. A duration-two meeting cannot cross the 10:00–11:00 clock break.
-- **Group:** G1 has 18 students and `max_daily=2`, measured in occupied periods.
-- **Rooms:** labs L1 and L2 have capacities 24 and 12; R1 and R2 are classrooms. L2 is too small and is blocked throughout the calendar.
-- **LAB course:** two duration-two sessions, `room_type=lab`, and `distinct_days=1`. Both start in period 1; session 2 is fixed to Wednesday in L1.
-- **Global block:** Tuesday periods 1–2 are unavailable, so LAB's other session falls on Monday.
-- **Instructor loads:** I2 has `min_weekly=max_weekly=4`, forcing the four LAB periods onto I2. I1 teaches the fixed-staffing WORK course.
-- **WORK course:** two duration-one sessions, `max_daily=2`, `consecutive=1`, and `min_block=2`. Its first session is fixed to Tuesday period 3 in R1, so the other follows in period 4 in the same room.
-- **Time avoidance:** LAB has penalty 2 for every occupied Wednesday period. Its two-period Wednesday meeting contributes 4, even though that meeting is compulsory.
-- **Expected result:** OPTIMAL, subject_cost 1, time_cost 4, objective 5, no idle periods, audit passed. Inspect the Monday/Wednesday labs and Tuesday workshop block.
+These workbooks differ in one cell: `instructors!H2`, the `gap_penalty` for `I1`. Both use four Monday periods (08:00–12:00), two instructors, two groups, and two classrooms.
 
-```bash
-coursegrid-studio solve --input user-guide/examples/02-resources.xlsx --output experiments/output/resources
-```
+`I1` teaches `START` in period 1 and is the only approved instructor for `END`. The current response, `REV1`, records `AVAILABLE`, `PREFERENCE`, `BLOCK`, and `AVAILABLE` for periods 1–4. Placing `END` in period 2 costs `3` and leaves no gap. Placing it in period 4 avoids the time charge but leaves two idle periods, including blocked period 3.
 
-### 03 and 04: reviewed intake and the gap tradeoff
-
-- **Calendar/resources:** Monday periods 1–4 (08:00–12:00), two instructors, two groups, and two classrooms.
-- **Fixed staffing:** START is assigned to I1 in period 1; OTHER is assigned to I2 in period 4. END has open staffing but is approved only for I1.
-- **Reviewed response:** I1 has revision REV1 and decisions AVAILABLE, PREFERENCE, BLOCK, AVAILABLE. Period 2 carries the default avoidance charge 3; period 3 cannot be taught.
-- **No-response exception:** I2 has `allow_no_response=1` for fixed staffing. OTHER remains authorized by its course assignment despite a rejected eligibility row. This does not authorize I2 for END.
-- **Optional sheets:** `blocks`, `preferences`, and `settings` contain headers only; all other sheets used by 01 and 02 are also present. The empty-sheet rules described in the input reference apply: availability decisions remain active and default weights are used.
-- **Single controlled difference:** `instructors!H2`, I1's `gap_penalty`, is 0 in 03 and 5 in 04. All other cell values agree.
-- **Tradeoff:** END in period 2 costs 3 and leaves no gap. END in period 4 avoids that time charge but leaves periods 2 and 3 idle. The blocked period still counts as an internal idle period, as defined earlier.
-
-| Example | Gap penalty per idle period | Cost with END in period 2 | Cost with END in period 4 | Expected optimum |
+| Example | Gap penalty | Cost of `END` in period 2 | Cost of `END` in period 4 | Optimal placement |
 | --- | ---: | ---: | ---: | --- |
-| 03: gap off | 0 | 3 | 2 × 0 = 0 | Period 4; objective 0, two idle periods. |
-| 04: gap on | 5 | 3 | 2 × 5 = 10 | Period 2; objective 3, no idle periods. |
+| 03 | 0 | 3 | 2 × 0 = 0 | Period 4, objective `0`, two idle periods |
+| 04 | 5 | 3 | 2 × 5 = 10 | Period 2, objective `3`, no idle periods |
 
-- **Interpretation of 04:** paying 3 for a less-preferred time is preferable to paying 10 for gaps. Staffing costs are zero in both cases.
-- **Checks:** both results are OPTIMAL with audit passed. Compare time_cost, idle_periods, gap_cost, and the instructor timetable; an idle-period count is different from its charged cost.
+Both runs should return `OPTIMAL` with zero staffing cost and a passed audit. Compare `time_cost`, `idle_periods`, and `gap_cost` in `summary.json`.
+
+Two other input details are shared. First, `I2` has `allow_no_response=1` and is explicitly assigned to `OTHER` in period 4. That assignment authorizes `OTHER` despite its rejected eligibility row and gives `I2` no eligibility for `END`. Second, `blocks`, `preferences`, and `settings` contain only headers, so reviewed availability and default weights apply.
 
 ```bash
-coursegrid-studio solve --input user-guide/examples/03-gap-off.xlsx --output experiments/output/gap-off
-coursegrid-studio solve --input user-guide/examples/04-gap-on.xlsx --output experiments/output/gap-on
+coursegrid-studio solve --input user-guide/examples/03-gap-off.xlsx \
+  --output experiments/output/gap-off
+coursegrid-studio solve --input user-guide/examples/04-gap-on.xlsx \
+  --output experiments/output/gap-on
 ```
 
-### 05: intentional infeasibility and diagnosis
+### 05: Diagnose an infeasible timetable
 
-- **Starting point:** the reviewed gap-on input from 04.
-- **Contradiction:** END is fixed to period 3, but its only eligible instructor, I1, has a BLOCK decision there.
-- **Validate:** succeeds because the workbook is structurally valid.
-- **Diagnose:** identifies the contradictory placement; inspect diagnostic.txt and summary.json.
-- **Solve:** proves INFEASIBLE and produces reports without timetable exports. This is the intended outcome.
+Example 05 adds one conflict to example 04. `END` is fixed to period 3, when its only eligible instructor, `I1`, has a `BLOCK` decision.
+
+| Operation | Expected result |
+| --- | --- |
+| **Validate** | Succeeds because the workbook structure and references are valid. |
+| **Diagnose** | Identifies the placement conflict in `diagnostic.txt` and `summary.json`. |
+| **Solve** | Returns `INFEASIBLE` and writes the reports. No timetable is exported. |
 
 ```bash
 coursegrid-studio validate --input user-guide/examples/05-infeasible.xlsx
-coursegrid-studio diagnose --input user-guide/examples/05-infeasible.xlsx --output experiments/output/infeasible-diagnosis
-coursegrid-studio solve --input user-guide/examples/05-infeasible.xlsx --output experiments/output/infeasible-solve
+coursegrid-studio diagnose --input user-guide/examples/05-infeasible.xlsx \
+  --output experiments/output/infeasible-diagnosis
+coursegrid-studio solve --input user-guide/examples/05-infeasible.xlsx \
+  --output experiments/output/infeasible-solve
 ```
 
-### 06: paired grouped/labelled comparison
+### 06: Compare grouped and labelled encodings
 
-- **Calendar:** five days, eight periods per day, 07:00–15:00.
-- **Scale:** eight courses, each with four duration-one sessions; 32 meetings in total.
-- **Instructors:** four instructors, each with weekly load exactly 8 and daily maximum 4.
-- **Groups/rooms:** four groups of 20 students with daily maximum 6, one classroom, and one laboratory.
-- **Courses:** open staffing for S-LAB and S-LEC, daily maximum 2, and consecutive sessions on each occupied day.
-- **Rules:** 16 instructor block rows, 40 preference rows, and two fixed sessions per course (16 fixed rows).
-- **Comparison:** solve the same workbook with both encodings, retaining search limit 2 seconds, one worker, and solver seed 42.
-- **Model-size reference:** 1,214 grouped placement variables versus 2,366 labelled placement variables.
-- **Objective reference:** certified optimum 7, consisting of subject_cost 4 and time_cost 3, with gap_cost 0 and audit passed. A short execution may instead be FEASIBLE or UNKNOWN; inspect status and bound rather than expecting a proof within every two-second limit.
-- **Interpretation:** equivalent encodings need not return identical timetables. The separate [experiment design](../experiments/README.md#experiment-c-the-distributed-paired-offer) explains how this workbook differs from the factorial benchmark.
+The paired offer contains 32 one-period meetings across five days, with eight periods per day from 07:00 to 15:00.
+
+| Component | Configuration |
+| --- | --- |
+| Courses | Eight courses with four sessions each and open staffing for `S-LAB` and `S-LEC`. Each course allows up to two periods per day and requires consecutive sessions on each occupied day. |
+| Instructors | Four instructors, each with exactly eight weekly periods and at most four per day. |
+| Groups and rooms | Four groups of 20 students, each limited to six periods per day. One classroom and one laboratory are available. |
+| Placement rules | 16 instructor block rows, 40 preference rows, and two fixed sessions per course. |
+
+Run both encodings with the same two-second limit, one worker, and seed `42`. The reference models contain **1,214 grouped placement variables** and **2,366 labelled placement variables**.
 
 ```bash
-coursegrid-studio validate --input user-guide/examples/06-paired-offer.xlsx
-coursegrid-studio solve --input user-guide/examples/06-paired-offer.xlsx --output experiments/output/paired-example-grouped --encoding grouped --seconds 2 --workers 1 --seed 42
-coursegrid-studio solve --input user-guide/examples/06-paired-offer.xlsx --output experiments/output/paired-example-labelled --encoding labelled --seconds 2 --workers 1 --seed 42
+coursegrid-studio solve --input user-guide/examples/06-paired-offer.xlsx \
+  --output experiments/output/paired-example-grouped \
+  --encoding grouped --seconds 2 --workers 1 --seed 42
+
+coursegrid-studio solve --input user-guide/examples/06-paired-offer.xlsx \
+  --output experiments/output/paired-example-labelled \
+  --encoding labelled --seconds 2 --workers 1 --seed 42
 ```
 
-
+**Reference optimum:** objective `7`, comprising subject cost `4`, time cost `3`, and gap cost `0`, with a passed audit. A two-second run may return `FEASIBLE` or `UNKNOWN`. Compare the status and objective bound from each run. The two encodings can produce different timetables with the same objective. See the [experiment design](../experiments/README.md#experiment-c-the-distributed-paired-offer) for the comparison with the factorial benchmark.
 
 <a name="questionnaire-trial-with-the-shared-template"></a>
 <a name="questionnaire-trial-with-the-shared-template-link-2"></a>
 
 ### Questionnaire trial with the shared template
 
-Copy [template.xlsx](examples/template.xlsx). It already contains the following synthetic case; no data entry is needed for the trial. Unlisted optional cells are blank.
+Use a fresh copy of either [template](#choose-a-template-link-5). Both contain the following case, ready to run. Unlisted optional cells are blank.
 
-| Worksheet | Included trial data |
+| Worksheet | Trial data |
 | --- | --- |
-| days | One row: day=Mon, order=1. |
-| periods | Two rows: period=1, start=08:00, end=09:00; period=2, start=09:00, end=10:00. |
-| instructors | One row: id=I1. |
-| groups | One row: id=G1, size=16. |
-| rooms | One row: id=R1, capacity=24, type=classroom. |
-| courses | One row: id=INTRO, group=G1, sessions=1, duration=1, subject=S1, instructor=I1. |
+| `days` | `Mon`, order `1` |
+| `periods` | Period `1` from 08:00 to 09:00 and period `2` from 09:00 to 10:00 |
+| `instructors` | `I1` |
+| `groups` | `G1`, size `16` |
+| `rooms` | `R1`, capacity `24`, type `classroom` |
+| `courses` | `INTRO`, group `G1`, subject `S1`, fixed instructor `I1`, one session of one period |
 
-- **Without Forms:** this populated six-sheet workbook validates and solves directly. Fixed instructor I1 requires no eligibility sheet; without a recorded rank, its staffing cost and objective are 5, as defined in the rank reference. For open staffing, leave courses.instructor blank and add an eligibility sheet using the input-reference columns and eligible instructor–subject pairs.
-- **With Forms:** follow the [shared setup, review, and export workflow](#set-up-the-questionnaire) using a fresh copy of either [template](#choose-a-template-link-5). For the trial, respond as I1, request S1 at rank 1, and choose Available for both periods (Disponible in Spanish). During review, choose AVAILABLE / DISPONIBLE for both slots and APPROVED / APROBADO for the I1/S1 pair.
-- **Expected result after review:** OPTIMAL, objective 0, one INTRO meeting taught by I1 in R1, audit passed. The rank-1 response removes the direct-input fallback staffing cost of 5. Either period is optimal. Both questionnaire languages produce equivalent normalized scheduling inputs.
-- **Live verification:** repeat the trial for English and Spanish, including Spanish setup on the English template. Synchronize twice and rerun setup: current records must not duplicate and completed decisions must remain. Use a text instructor ID such as 001 to check preservation through export. Edit a response to check that its review decisions reset, and delete it to check NO_RESPONSE. Export each equivalent reviewed offer and confirm the expected validation and scheduling result above.
-- **Test scope:** local Node tests simulate Google services; live authorization, publishing, and response collection still require Google Sheets and Forms.
+#### Compare direct and reviewed input
 
-```bash
-coursegrid-studio validate --input user-guide/examples/template.xlsx
-coursegrid-studio solve --input user-guide/examples/template.xlsx --output experiments/output/template-direct
-```
+1. **Solve the template directly.** The six-sheet workbook has a fixed instructor and no `eligibility` row for `I1` and `S1`. The fallback staffing cost is `5`, giving an objective of `5`. To try open staffing instead, clear `courses.instructor` and add the approved instructor–subject pairs to `eligibility`.
+
+   ```bash
+   coursegrid-studio validate --input user-guide/examples/template.xlsx
+   coursegrid-studio solve --input user-guide/examples/template.xlsx \
+     --output experiments/output/template-direct
+   ```
+
+2. **Submit a questionnaire response.** Follow the [setup, review, and export procedure](#set-up-the-questionnaire). Respond as `I1`, choose `S1` first, and select **Available** in both periods (**Disponible** in Spanish).
+
+3. **Review and solve.** After synchronization, select `AVAILABLE` / `DISPONIBLE` for both periods and `APPROVED` / `APROBADO` for the `I1`–`S1` pair. Export, validate, and solve the reviewed workbook.
+
+**Expected reviewed result:** `OPTIMAL`, objective `0`, and a passed audit. `I1` teaches `INTRO` in `R1` in either period. The recorded rank of `1` replaces the fallback staffing cost of `5` with a cost of `0`.
+
+#### Check the live questionnaire
+
+Local Node tests simulate Google services. Use Google Sheets and Forms to check authorization, publishing, response collection, and the following behaviors:
+
+- **Language.** Repeat the trial in English and Spanish, including Spanish setup on the English template. Equivalent reviewed responses should produce the same scheduling inputs and expected result.
+- **Repeated setup and synchronization.** Sync twice and rerun setup. Current records should appear once, with completed review decisions preserved.
+- **Text IDs.** In a separate trial copy, use an instructor ID such as `001` consistently and format it as text. Confirm that the exported workbook retains the leading zeros.
+- **Response changes.** Edit the response and sync again. Its review decisions should reset. Delete the response and sync once more to confirm `NO_RESPONSE`.
 
 ### Shared template and example regeneration
 
-- **Generated set:** the CLI creates workbooks 01–05, 01-start-csv/, template.xlsx, and template_spanish.xlsx. **It does not generate 06-paired-offer.xlsx**; preserve that supplied workbook separately.
-- **Packaging:** installers copy the whole user-guide/examples directory, including 06. Generated examples and bundled examples therefore have different coverage.
-- **Scope:** only the listed synthetic inputs belong to this distribution; there is no public 08 example. See the [experiment README](../experiments/README.md) for benchmark commands and outputs.
+To generate workbooks 01–05, the CSV version of 01, and both templates, run:
 
 ```bash
 coursegrid-studio examples experiments/output/regenerated-examples
 ```
 
+Choose a new destination. Keep the supplied `06-paired-offer.xlsx` separately when regenerating examples. The installers bundle the full `user-guide/examples/` directory, including workbook 06. The distribution has no public example 08. For benchmark commands and outputs, see the [experiment README](../experiments/README.md).
+
 ## Troubleshooting
 
-Use a writable, new results directory. Run Validate first and resolve missing columns, unknown IDs and pending review decisions. For INFEASIBLE results, run Diagnose and inspect diagnostic.txt. UNKNOWN means no solution was found within the search limit; increase Seconds. On Linux, launch from a terminal to inspect errors and install the package through APT so system dependencies are resolved.
-
+| Issue | What to do |
+| --- | --- |
+| Validation fails | Run **Validate** and use its messages to correct missing columns, unknown IDs, or pending review decisions. |
+| CourseGrid cannot write results | In the desktop app, choose a writable parent folder. On the command line, give `--output` a new directory name under a writable parent. |
+| `INFEASIBLE` | Run **Diagnose** and open `diagnostic.txt` to look for conflicting rules. |
+| `UNKNOWN` | The search ended without finding a timetable or proving infeasibility. Increase **Seconds** and run **Solve** again. |
+| The Linux app fails to start | Launch it from a terminal to see the error message. If dependencies are missing, install the `.deb` through APT so it can resolve them. |
 
 ### Desktop report details
 
-Validate displays the validated course and instructor counts and any review exceptions. Diagnose displays the number of diagnostic findings and their messages. Solve displays the returned objective and best bound, audit outcome, costs, model size, and timings. Fields that are unavailable (for example an objective when no timetable was found) are omitted rather than displayed as zero. A cancellation request is reported separately from the solver status, since an audited incumbent may still be available. Subject and time costs are shown before weighting; the total objective is `subject_weight * subject_cost + time_weight * time_cost + gap_cost`. For the first example both raw costs and gap cost are zero, so objective 0 is expected. Timings vary across machines.
+| Operation | What the report shows |
+| --- | --- |
+| **Validate** | Course and instructor counts, plus any authorized review exceptions. |
+| **Diagnose** | The number of findings and a message explaining each one. |
+| **Solve** | Objective value, best bound, audit outcome, cost breakdown, model size, and timings. |
 
-CourseGrid Studio 2.1.0 includes these report details and Clear on Linux and Windows. Use the supplied examples or generate them with the CLI `examples` command.
+The report shows subject and time costs **before weighting**. For the calculation, see [Time avoidance, gaps, and the total objective](#time-avoidance-gaps-and-the-total-objective). An omitted field means its value is unavailable. For example, a run that finds no timetable has no objective value to report. Timings vary by machine.
 
-
+A cancellation request appears separately from the solver status. If the solver found a timetable before it stopped, check the audit outcome and saved results.
 
 <a name="appendix-spanish-input-equivalents"></a>
 <a name="appendix-spanish-input-equivalents-link-2"></a>
 
 ## Appendix: Spanish input equivalents
 
-Use [template_spanish.xlsx](examples/template_spanish.xlsx) for the Spanish core worksheet names and column headers. It contains the same minimal offer as the English template; sample IDs, day and room-type labels, numeric defaults, and wildcards remain unchanged. The workbook has no Excel dropdowns. For questionnaire setup and the English/Spanish review dropdown values added in Google Sheets, see [Review the responses](#review-the-responses-link-3).
+The [Spanish template](examples/template_spanish.xlsx) provides the core worksheet names and column headers. Keep IDs, day labels, and room types consistent wherever they appear. The Excel template contains no dropdowns. Questionnaire setup adds the review dropdowns in Google Sheets. See [Review the responses](#review-the-responses-link-3).
 
-For optional tables, use the English names and headers in the [input reference](#input-reference-link-4). Spanish column aliases require a Spanish worksheet name (or CSV filename stem) on desktop import; controlled Spanish values work with either language's table names. Keep spelling and capitalization exact, and do not supply both language versions of a table or column.
+For optional tables, you can use the English names and headers in the [input reference](#input-reference-link-4). On desktop import, Spanish column headers require a Spanish worksheet name or CSV filename stem. The Spanish values below work with either English or Spanish table names. Match spelling and capitalization exactly, and use each table or column only once.
 
-These optional manual-input values are accepted but do not appear in the template:
-
-| Field | Supported Spanish → English equivalents | Use |
-| --- | --- | --- |
-| entity | maestro → instructor; grupo → group; curso → course; salon → room | Select the target of a block or preference rule. |
-| experience | SI → YES; NO_DECLARADA → UNDECLARED | Record experience in manual eligibility or CSV input; NO is unchanged. Use SI without an accent. |
-| key | peso_materias → subject_weight; peso_horario → time_weight; penalizacion_evitar → avoidance_penalty | Set objective weights and avoidance cost in settings. |
-
-IDs and matching day/room-type labels are preserved, not translated; keep references consistent. Generated review metadata stays under script control as described in [Review the responses](#review-the-responses-link-4).
+| Field | Accepted values for manual entry |
+| --- | --- |
+| `entity` in `blocks` or `preferences` | `maestro` → `instructor`, `grupo` → `group`, `curso` → `course`, `salon` → `room` |
+| `experience` in `eligibility` | `SI` → `YES`, `NO_DECLARADA` → `UNDECLARED`. Use `SI` without an accent. Both languages use `NO`. |
+| `key` in `settings` | `peso_materias` → `subject_weight`, `peso_horario` → `time_weight`, `penalizacion_evitar` → `avoidance_penalty` |
 
 ---
 
-Part of the [CourseGrid Studio](https://github.com/agarciam/coursegrid-studio) project.
-
-Developed by Andrés García.
-
-See the main repository for licensing and citation information.
+CourseGrid Studio was developed by Andrés García. For licensing and citation information, see the [project repository](https://github.com/agarciam/coursegrid-studio).
