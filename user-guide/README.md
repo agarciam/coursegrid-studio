@@ -10,7 +10,7 @@ CourseGrid Studio creates weekly course timetables. It assigns instructors, time
 
 ## Install the desktop application
 
-Download the installer for your platform from [distribution](../distribution/README.md). Both installers include the Python runtime and OR-Tools. Timetable generation runs locally.
+Download your platform’s installer from [distribution](../distribution/README.md), then install and open the application as shown below. Both installers include Python and OR-Tools; timetable generation runs locally.
 
 | Platform | Installation |
 | --- | --- |
@@ -23,9 +23,9 @@ Download the installer for your platform from [distribution](../distribution/REA
 
 ## Reinstall the desktop application
 
-Close CourseGrid Studio and save edited inputs and results outside its installation folder. Use the installer from [distribution](../distribution/README.md).
+Save edited inputs and results outside the installation folder, close CourseGrid Studio, and download the installer from [distribution](../distribution/README.md).
 
-**Windows x64:** Execute CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe, complete installation, and reopen CourseGrid Studio from Start.
+**Windows x64:** Run `CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe`, complete installation, and reopen **CourseGrid Studio** from the Start menu.
 
 **Linux (Ubuntu or Debian):** From the folder containing the installer:
 
@@ -36,19 +36,13 @@ coursegrid-studio-gui
 
 From the project root, use `sudo apt install --reinstall ./distribution/coursegrid-studio_2.1.0_amd64.deb`. For development environment setup and source installation, see [source/README.md](../source/README.md#development-environment-link-2).
 
-Press F1 for Quick Start or use About → View MIT License. On Linux, validate the installed sample with:
-
-```bash
-coursegrid-studio validate --input /usr/share/coursegrid-studio/examples/01-start.xlsx
-```
-
 ## Uninstall the desktop application
 
 Close CourseGrid Studio before uninstalling.
 
 **Windows:** Open **Settings → Apps → Installed apps**, find **CourseGrid Studio**, select **Uninstall**, and follow the prompts.
 
-**Linux (Ubuntu or Debian):** Run the following command in a terminal:
+**Linux (Ubuntu or Debian):** In a terminal, run:
 
 ```bash
 sudo apt remove coursegrid-studio
@@ -56,19 +50,27 @@ sudo apt remove coursegrid-studio
 
 ## Solve your first timetable
 
-1. Click **Excel** and open `user-guide/examples/01-start.xlsx`. For the desktop installation, Windows exposes the sample through **CourseGrid Studio Example Files**. Linux installs the samples in `/usr/share/coursegrid-studio/examples/`.
-2. Select a writable results folder and click **Validate**. This checks the input tables and references.
-3. Click **Solve**, then **Open result**. The status line should show `OPTIMAL | Objective: 0 | Audit: passed`. The log also shows the best bound, subject/time costs and their weights, idle periods and gap cost, placement-variable counts, model-build time, time to the first solution, search time, and the results folder.
+1. Click **Excel** and select `user-guide/examples/01-start.xlsx`. In an installed desktop application, Windows provides the sample through **CourseGrid Studio Example Files**; Linux stores it in `/usr/share/coursegrid-studio/examples/`.
+2. Choose a writable **Results folder**, click **Validate**, and wait for `VALIDATED`.
+3. Click **Solve**. When the run finishes, expect `OPTIMAL | Objective: 0 | Audit: passed`, then click **Open result** to view the timetable.
 
-Click **Help** or press **F1** for an offline guide to the example workflow and loading your own input. The **About** button shows the version and design credit; **View MIT License** opens the full license in a read-only window.
+The log reports costs, bounds, idle periods, model size, timings, and the results folder. See [Desktop options and controls](#desktop-options-and-controls) for Help, license information, and other controls.
+
+On Linux, you can also validate the installed sample from a terminal:
+
+```bash
+coursegrid-studio validate --input /usr/share/coursegrid-studio/examples/01-start.xlsx
+```
 
 ## Main functionalities: Validate, Diagnose, and Solve
 
 The desktop and command line use the same validation and scheduling workflow.
 
+<a name="validate"></a>
+
 ### Validate
 
-Use **Validate** before diagnosing or running a timetable. It checks required tables and columns, identifiers and references, calendar times, numeric limits, active instructors, and reviewed availability and eligibility decisions. Decimal-formatted instructor references such as `123.0` are matched to an existing roster ID such as `123`.
+Before scheduling, use **Validate** to check tables and columns, IDs and references, calendar times, numeric limits, active instructors, and reviewed availability and eligibility decisions. Decimal-formatted instructor references such as `123.0` match an existing roster ID such as `123`.
 
 Select an Excel workbook or CSV folder and click **Validate**, or run:
 
@@ -76,11 +78,13 @@ Select an Excel workbook or CSV folder and click **Validate**, or run:
 coursegrid-studio validate --input user-guide/examples/01-start.xlsx
 ```
 
-A successful check prints `VALIDATED`, course and instructor counts, and any authorized review exceptions. Validation creates no results folder. It confirms that the input is accepted; it does not establish that a timetable exists.
+Success prints `VALIDATED`, course and instructor counts, and any authorized review exceptions. Validation creates no results folder and does not prove that a timetable exists.
+
+<a name="diagnose"></a>
 
 ### Diagnose
 
-Use **Diagnose** to look for contradictions before spending time on a solver search. It validates the input, then checks legal placements, fixed rules, time blocks, clock breaks, room requirements, daily session rules, and capacity bounds for courses, instructors, groups and rooms. Findings identify the affected courses and relevant fixed rules.
+If you need to investigate scheduling contradictions, use **Diagnose**. It validates the input, then checks legal placements, fixed rules, time blocks, clock breaks, room requirements, daily session rules, and capacity bounds for courses, instructors, groups and rooms. Findings identify affected courses and fixed rules.
 
 Select an input and a writable results folder, then click **Diagnose**, or run:
 
@@ -88,11 +92,11 @@ Select an input and a writable results folder, then click **Diagnose**, or run:
 coursegrid-studio diagnose --input user-guide/examples/01-start.xlsx --output runs/start-diagnosis
 ```
 
-The report has status `DIAGNOSED`. Read `diagnostic.txt` for explanations and `summary.json` for structured findings. An empty findings list means these checks found no contradiction; it does not prove feasibility. Diagnose does not search for a timetable, and search settings do not affect it.
+Expect status `DIAGNOSED`. Read `diagnostic.txt` for explanations or `summary.json` for structured findings. An empty list means no contradiction was found by these checks, not that a timetable is feasible. Diagnose performs no solver search; search settings do not affect it.
 
 ### Solve
 
-Use **Solve** to assign eligible instructors, periods and rooms while enforcing the hard rules and minimizing the configured preference and gap costs. The application validates the input first, searches with OR-Tools CP-SAT, and audits any timetable before exporting it.
+Use **Solve** to assign eligible instructors, periods and rooms while enforcing hard rules and minimizing preference and gap costs. It validates the input, searches with OR-Tools CP-SAT, and audits any timetable before export.
 
 Select an input and a writable results folder, adjust the search settings if needed, and click **Solve**, or run:
 
@@ -101,7 +105,9 @@ coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/
 --workers 1 --seed 42 --encoding grouped
 ```
 
-To stop as soon as a feasible timetable is found, add `--first` or select **First feasible timetable** in the desktop. Otherwise, the solver continues improving the objective until it proves optimality or reaches the search limit.
+By default, Solve seeks a better objective and a proof of optimality until the search limit. To stop at the first feasible result, see [First feasible timetable](#first-feasible-timetable).
+
+<a name="solve-statuses"></a>
 
 | Result | Meaning |
 | --- | --- |
@@ -114,6 +120,8 @@ To stop as soon as a feasible timetable is found, add `--first` or select **Firs
 
 Click **Cancel** in the desktop or press **Ctrl+C** during a command-line run to request cancellation. If a timetable has already been found, it is audited before export. Without a timetable, the application writes diagnostic checks alongside the report.
 
+<a name="desktop-options-and-controls"></a>
+
 ### Desktop options and controls
 
 | Control | Default / behavior |
@@ -124,19 +132,19 @@ Click **Cancel** in the desktop or press **Ctrl+C** during a command-line run to
 | **Workers** | Integer from `1` to `128`; controls parallel CP-SAT search workers. More workers can change search results and increase resource use. Applies to Solve (default=`1`). |
 | **Seed** | Integer from `0` to `2147483647`; controls solver randomization. A fixed seed and one worker help reproduce searches, although time limits and runtime differences can affect results. Applies to Solve (default=`42`). |
 | **First feasible timetable** | Unchecked. When checked, stops search after the first feasible solution. Applies to Solve. |
-| **Help** (question-mark icon) | Opens the offline Quick Start guide; also available with F1. |
-| **About** (information icon) | Shows the application version, design credit, copyright and View MIT License action. |
+| **Help** (question-mark icon) | Opens the offline Quick Start guide to the example workflow and loading your own input; also available with **F1**. |
+| **About** (information icon) | Shows the version, design credit, copyright, and **View MIT License**, which opens the full license in a read-only window. |
 | **Clear** | Empties the displayed log. Inputs, status, saved results, and active operations are preserved; subsequent progress messages continue to appear. |
 | **Cancel** | Requests cancellation of an active Solve operation. |
 | **Open result** | Opens `timetable.html` when available, otherwise `diagnostic.txt`. |
 
 ### Understanding Seconds, Workers, and Seed
 
-**Seconds** sets the maximum solver search time. With `60`, the solver can search for up to 60 seconds; it can finish sooner if it proves optimality or infeasibility, or if **First feasible timetable** is enabled and a solution is found. Loading the input, building the model, auditing and writing files add time outside this limit. Increase it, for example to `300`, when a run returns `UNKNOWN` or when you want to give a `FEASIBLE` result more time to improve or prove optimality. More time does not guarantee a solution or a better objective.
+**Seconds:** Increase the limit, for example to `300`, after `UNKNOWN` or to give a `FEASIBLE` result more time to improve or prove optimality. The solver can finish early when it proves optimality or infeasibility, or finds a solution with **First feasible timetable** enabled. Loading, model building, auditing, and export take additional time. More time does not guarantee a solution or improvement.
 
-**Workers** sets how many CP-SAT search workers can run in parallel. The default `1` is useful for repeatable comparisons and modest resource use. On a machine with enough CPU capacity and memory, try `4` or `8` to explore the search in parallel. More workers can use more CPU and memory and do not guarantee a faster or better result. Parallel runs may produce different timetables even with the same seed.
+**Workers:** Keep `1` for repeatable comparisons and modest resource use. If CPU capacity and memory permit, try `4` or `8` for parallel search. More workers use more resources and may change the timetable even with the same seed; they do not guarantee a faster or better result.
 
-**Seed** selects the solver's randomization sequence. Keep the default `42` when comparing input changes; try another value, such as `7`, to explore a different search path. A larger seed is not better and does not increase the search time or solution quality by itself. For more repeatable experiments, keep the input, seed, worker count, encoding and software versions fixed, and use one worker. Time limits and machine performance can still affect the outcome, so a fixed seed does not guarantee an identical timetable.
+**Seed:** Keep `42` when comparing input changes, or try another value, such as `7`, to explore a different search path. A larger seed does not mean a better solution or longer search. For repeatable comparisons, use one worker and keep the input, seed, encoding, and software versions fixed. Time limits and machine performance can still change the outcome.
 
 For example, this run allows five minutes of search with four workers and seed 7:
 
@@ -147,44 +155,44 @@ coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/
 
 These settings affect Solve only. Validate and Diagnose do not perform a solver search.
 
+<a name="first-feasible-timetable"></a>
+
 ### First feasible timetable
 
-Select **First feasible timetable** in the desktop, or add `--first` on the command line, to stop searching as soon as the solver finds a timetable satisfying all hard constraints. The timetable still passes the same audit before export. This option is off by default.
+For an initial workable schedule, select **First feasible timetable** or add `--first` to `solve`. This Solve-only option is off by default. It stops at the first timetable satisfying all hard constraints and audits it before export; preference or gap costs may be higher than with a longer search.
 
-Use it when you need an initial workable schedule quickly. The first timetable may have higher preference or gap penalties than one found by a longer optimization search. A feasible result does not establish that the objective is optimal; check the reported status. The solver may still report `OPTIMAL` if it can establish optimality immediately.
+Check the [Solve result status](#solve-statuses). Even with `--first`, the solver may report `OPTIMAL` if it proves optimality immediately, or `UNKNOWN` if it finds no solution before the limit.
 
-Leave this option unchecked to let the solver continue seeking a better objective and a proof of optimality within the Seconds limit. With either setting, the solver can finish sooner when it proves optimality or infeasibility. If no timetable is found before the search limit, the result can be `UNKNOWN`; enabling this option does not guarantee a timetable.
+This command allows up to five minutes of search and stops as soon as it finds a feasible timetable:
 
 ```bash
-coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/start-first \
---seconds 300 --first
+coursegrid-studio solve --input user-guide/examples/01-start.xlsx \
+  --output runs/start-first --seconds 300 --first
 ```
-
-This example allows up to five minutes of search but stops earlier when the first feasible timetable is found. The setting applies only to Solve.
 
 ### Model encoding
 
-`--encoding` controls how the solver represents course sessions internally. It applies only to Solve (`solve`) and accepts `grouped` or `labelled`. **The default is `grouped` in both the desktop and command line**, so you can omit the flag for normal use. The desktop always uses `grouped` and has no encoding selector.
+CourseGrid Studio uses `grouped` encoding for routine scheduling. The desktop always uses `grouped`; on the command line, `--encoding` applies only to `solve` and defaults to `grouped`.
 
-With **`grouped`**, interchangeable sessions of the same course share placement choices. For example, if two sessions have identical requirements, swapping their session numbers produces an equivalent timetable. Grouping avoids representing those equivalent choices separately and can reduce the number of model variables. Sessions with different fixed requirements remain in separate classes; grouping preserves their restrictions. Exported timetables still include individual session numbers.
+| Encoding | How it represents sessions |
+| --- | --- |
+| `grouped` | Sessions of the same course share placement choices when they have identical requirements. Sessions with different fixed requirements stay separate. Grouping can reduce the number of variables, and exported timetables still identify each session by number. |
+| `labelled` | Each session has its own placement variables, even when its requirements match another session’s. Use this option to compare model size and solver performance. |
 
-With **`labelled`**, each session has its own placement variables, including sessions with identical requirements. This representation is useful for comparing model size and solver performance with the grouped encoding. It can produce a larger model when many sessions are interchangeable.
+Both encodings enforce the same rules and minimize the same objective. Either can be faster on a given input. With a time limit, the two runs may return different feasible timetables and objective values.
 
-Both encodings enforce the same scheduling rules and objective. They can take different amounts of time and return different feasible timetables or objective values within a time limit. Grouping does not guarantee a faster search on every input. For routine scheduling, keep the default; use `labelled` for model comparison experiments.
-
-These commands show the default and the explicit alternative. Each uses a separate results directory:
+To compare encodings, use the same input, time limit, worker count, seed, and **First feasible timetable** setting. Save each run in a separate results directory.
 
 ```bash
 coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/grouped
-coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/labelled \
---encoding labelled
-```
 
-The first command is equivalent to adding `--encoding grouped`. For a controlled comparison, keep the input, Seconds, Workers, Seed and First feasible timetable setting the same for both runs.
+coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/labelled \
+  --encoding labelled
+```
 
 ### Command-line interface (CLI)
 
-CLI commands and options are English-only; supported input workbooks and questionnaires may use English or Spanish. Run the examples from the repository root with the installed command on your PATH. For a source installation, activate its virtual environment first. Linux packages also provide examples under `/usr/share/coursegrid-studio/examples/`. Quote paths containing spaces.
+Commands and options are English-only; input workbooks and questionnaires may use English or Spanish. Run these examples from the repository root with `coursegrid-studio` on your PATH. For a source installation, activate its virtual environment first. Installed Linux examples are in `/usr/share/coursegrid-studio/examples/`. Quote paths containing spaces.
 
 #### Commands
 
@@ -198,7 +206,7 @@ coursegrid-studio examples DIRECTORY
 | `solve` | Optimize a timetable and export any audited solution. |
 | `validate` | Check input structure, references, and review decisions without optimization; successful validation does not prove feasibility. |
 | `diagnose` | Check necessary scheduling and capacity conditions without optimization; no findings does not prove feasibility. |
-| `examples DIRECTORY` | Generate synthetic workbooks, CSV tables, and the shared template in a new directory. |
+| `examples DIRECTORY` | Generate synthetic workbooks, CSV tables, and both templates in a new directory. |
 
 The `examples` destination is positional: it does not accept `--input` or `--output`. Compact Solve syntax is described below. Running `coursegrid-studio` without any arguments is a usage error, not a solve operation.
 
@@ -234,7 +242,7 @@ Generate examples without supplying an input workbook:
 coursegrid-studio examples generated-examples
 ```
 
-The destination must not already exist. It contains examples 01–05, the first example as CSV tables, and template.xlsx and template_spanish.xlsx populated with a minimal synthetic case. The template validates and solves without edits; Forms setup adds its review sheets automatically. The supplied paired workbook 06 is not generated. See the [example and template catalog](#complete-example-and-template-catalog-link-2) for contents and expected outcomes.
+Choose a new destination. It will contain examples 01–05, the first example as CSV tables, and template.xlsx and template_spanish.xlsx with the same runnable minimal case. Forms setup adds review sheets when needed. The supplied paired workbook 06 is not generated. See the [example and template catalog](#complete-example-and-template-catalog-link-2) for contents and expected outcomes.
 
 Validate, diagnose, optimize, or stop at the first feasible timetable:
 
@@ -245,8 +253,6 @@ coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/
 coursegrid-studio solve --input user-guide/examples/01-start.xlsx --output runs/first --first
 ```
 
-Use a fresh output path when repeating a command. Validate does not create a results directory.
-
 #### Compact Solve syntax
 
 When an invocation starts with input/search options, `solve` may be omitted:
@@ -255,7 +261,7 @@ When an invocation starts with input/search options, `solve` may be omitted:
 coursegrid-studio --input user-guide/examples/01-start.xlsx --output runs/compact-first --first
 ```
 
-This has the same behavior as explicitly placing `solve` before `--input`. All Solve options remain available; Validate and Diagnose require their explicit subcommands. Search options apply only to Solve. Help and version requests do not perform a solve.
+This is equivalent to placing `solve` before `--input`; all Solve options remain available. Validate and Diagnose require their explicit subcommands. Help and version requests do not perform a solve.
 
 
 ### Results and input rules
