@@ -6,7 +6,7 @@ CourseGrid Studio provides joint instructor assignment and weekly course timetab
 
 **Repository:** [agarciam/coursegrid-studio](https://github.com/agarciam/coursegrid-studio)
 
-Start with the [CourseGrid Studio User Guide](CourseGrid_Studio_User_Guide.pdf) for installation, GUI and CLI usage, input formats, and bilingual questionnaires.
+Start with the [CourseGrid Studio User Guide](user-guide/CourseGrid_Studio_User_Guide.pdf) for installation, GUI and CLI usage, input formats, and bilingual questionnaires.
 
 - [Distribution](distribution/README.md): versioned installers and checksum verification.
 - [Source](source/README.md): development, tests, and installer builds.
