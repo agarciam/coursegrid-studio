@@ -29,6 +29,7 @@ source/
 ├── tests/
 │   ├── test_cli.py
 │   ├── test_desktop.py
+│   ├── test_packaging.py
 │   └── test_workflow.py
 └── packaging/
     ├── build_wheel.py
@@ -71,6 +72,7 @@ Each entry is explained below in tree order. Filenames belong to their nearest p
 | `tests/` | Regression suite for the package and its two interfaces. |
 | `test_cli.py` | Checks command routing, arguments, exit codes, and generated reports, including rejection of unsupported Spanish CLI flags. |
 | `test_desktop.py` | Tests report formatting, license/help resources, and the example workflow through Tk widgets; GUI tests skip when no display is available. |
+| `test_packaging.py` | Checks that the Windows runtime assembly includes the Tcl/Tk DLLs and their matching `zlib1.dll`, using a simulated MSI extraction. |
 | `test_workflow.py` | Checks input compatibility, review handling, constraints, diagnostics, encodings, costs, audit, and exports through the shared workflow. |
 | `packaging/` | Shared build utilities, dependency pins, and platform-specific installer resources. |
 | `build_wheel.py` | Stages package inputs from the full repository and invokes pip to build a wheel without leaving build copies in editable sources. |
@@ -200,6 +202,8 @@ python source/packaging/windows/build_embedded.py \
 
 For tools outside `PATH`, pass `--makensis /path/to/makensis` and `--msiextract /path/to/msiextract` to `build_embedded.py`. Set `NSISDIR` to the matching NSIS resource directory if needed. Confirm the compiler reports a final `Output:` line and the builder produces the requested `.exe`; a Linux build still needs the native Windows checks below.
 
+The payload includes `zlib1.dll` from the same Tcl/Tk MSI as `_tkinter.pyd`, `tcl86t.dll`, and `tk86t.dll`. Tcl depends on this DLL; copying it explicitly allows Tkinter to load before any solver library imports. Build a replacement into `distribution/staging/` and run the unchanged Windows verification script before replacing the released installer or updating `SHA256SUMS`. A successful manual launch alone does not establish that the isolated installer check passes.
+
 
 ## Validate a release
 
@@ -219,19 +223,6 @@ $setup = ".\distribution\staging\CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe"
 ```
 
 The script installs, tests, and uninstalls the application.
-
-After both installers pass, copy them into `distribution/`. Generate and check their checksums:
-
-```bash
-(
-  cd distribution
-  sha256sum CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe \
-    coursegrid-studio_2.1.0_amd64.deb > SHA256SUMS
-  sha256sum -c SHA256SUMS
-)
-```
-
-Both checksum checks must report `OK`. Publish the installers and `SHA256SUMS` with the matching source tag.
 
 [Release and publishing instructions](../distribution/README.md#publishing-the-release)
 

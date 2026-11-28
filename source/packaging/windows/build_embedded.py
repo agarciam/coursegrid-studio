@@ -23,7 +23,8 @@ def copy_python(runtime, python_zip, tk_msi, staging, msiextract):
                    stdout=subprocess.DEVNULL)
     tkinter_root = next(tk.rglob("_tkinter.pyd")).parent.parent
     (runtime / "DLLs").mkdir()
-    for name in ("_tkinter.pyd", "tcl86t.dll", "tk86t.dll"):
+    # Tcl/Tk must load before any solver library happens to preload zlib.
+    for name in ("_tkinter.pyd", "tcl86t.dll", "tk86t.dll", "zlib1.dll"):
         shutil.copyfile(tkinter_root / "DLLs" / name, runtime / "DLLs" / name)
     shutil.copytree(tkinter_root / "Lib" / "tkinter", runtime / "Lib" / "tkinter")
     for name in ("tcl8.6", "tk8.6"):
