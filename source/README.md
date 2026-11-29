@@ -204,26 +204,4 @@ For tools outside `PATH`, pass `--makensis /path/to/makensis` and `--msiextract 
 
 The payload includes `zlib1.dll` from the same Tcl/Tk MSI as `_tkinter.pyd`, `tcl86t.dll`, and `tk86t.dll`. Tcl depends on this DLL; copying it explicitly allows Tkinter to load before any solver library imports. Build a replacement into `distribution/staging/` and run the unchanged Windows verification script before replacing the released installer or updating `SHA256SUMS`. A successful manual launch alone does not establish that the isolated installer check passes.
 
-
-## Validate a release
-
-Run these checks from the repository root before publishing:
-
-1. Build both installers in `distribution/staging/`, keeping the published files until testing passes.
-2. Run the tests and the reproduction checks in the [experiment guide](../experiments/README.md). Confirm both templates, the license, and help are included.
-3. Test the installed application on Linux and Windows using example 01. Require `OPTIMAL`, objective `0`, audit `passed`, and `timetable.html`.
-
-**Linux:** Install the staged Debian package. Run `coursegrid-studio-gui --installer-check INPUT OUTPUT`, replacing `INPUT` with `/usr/share/coursegrid-studio/examples/01-start.xlsx` and `OUTPUT` with a new results folder. Also validate and solve that example with the installed CLI.
-
-**Windows:** On a dedicated Windows x64 test machine, open PowerShell as administrator and run:
-
-```powershell
-$setup = ".\distribution\staging\CourseGrid_Studio_2.1.0_Windows_x64_Setup.exe"
-.\source\packaging\windows\test-setup.ps1 -Setup $setup
-```
-
-The script installs, tests, and uninstalls the application.
-
-[Release and publishing instructions](../distribution/README.md#publishing-the-release)
-
 Developed by Andrés García · [CourseGrid Studio on GitHub](https://github.com/agarciam/coursegrid-studio)
