@@ -1,0 +1,130 @@
+{
+  "status": "OPTIMAL",
+  "cancelled": false,
+  "placement_variables": 4640,
+  "labelled_placement_variables": 4640,
+  "build_seconds": 0.0459545120029361,
+  "search_seconds": 1.573266969,
+  "first_seconds": 1.361517703,
+  "objective": 4,
+  "bound": 4.0,
+  "audit": "passed",
+  "subject_cost": 4,
+  "time_cost": 0,
+  "idle_periods": 25,
+  "gap_cost": 0,
+  "gaps": [
+    {
+      "instructor": "I1",
+      "day": "Fri",
+      "periods": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I1",
+      "day": "Tue",
+      "periods": [
+        4
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I2",
+      "day": "Mon",
+      "periods": [
+        3
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I2",
+      "day": "Thu",
+      "periods": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I2",
+      "day": "Wed",
+      "periods": [
+        5
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I3",
+      "day": "Thu",
+      "periods": [
+        2
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I3",
+      "day": "Tue",
+      "periods": [
+        2,
+        3,
+        4
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I4",
+      "day": "Tue",
+      "periods": [
+        5,
+        6
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I4",
+      "day": "Wed",
+      "periods": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rate": 0,
+      "cost": 0
+    }
+  ],
+  "assignments": {
+    "C1": "I1",
+    "C2": "I2",
+    "C3": "I2",
+    "C4": "I1",
+    "C5": "I3",
+    "C6": "I4",
+    "C7": "I3",
+    "C8": "I4"
+  },
+  "review_exceptions": [],
+  "weights": {
+    "subject": 1,
+    "time": 1
+  }
+}

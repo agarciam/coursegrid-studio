@@ -1,0 +1,16 @@
+﻿entity,id,day,period
+instructor,I1,Tue,7
+instructor,I1,Wed,4
+instructor,I1,Wed,7
+instructor,I1,Thu,3
+instructor,I1,Fri,8
+instructor,I2,Wed,5
+instructor,I2,Wed,8
+instructor,I2,Fri,2
+instructor,I2,Fri,7
+instructor,I3,Mon,5
+instructor,I3,Mon,8
+instructor,I3,Tue,8
+instructor,I3,Thu,6
+instructor,I4,Tue,6
+instructor,I4,Thu,3

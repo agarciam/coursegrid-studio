@@ -1,0 +1,130 @@
+{
+  "status": "OPTIMAL",
+  "cancelled": false,
+  "placement_variables": 4768,
+  "labelled_placement_variables": 4768,
+  "build_seconds": 0.04642917099772603,
+  "search_seconds": 1.795434387,
+  "first_seconds": 1.5799778740000001,
+  "objective": 4,
+  "bound": 4.0,
+  "audit": "passed",
+  "subject_cost": 4,
+  "time_cost": 0,
+  "idle_periods": 25,
+  "gap_cost": 0,
+  "gaps": [
+    {
+      "instructor": "I1",
+      "day": "Fri",
+      "periods": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I1",
+      "day": "Thu",
+      "periods": [
+        5,
+        6,
+        7
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I2",
+      "day": "Thu",
+      "periods": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I3",
+      "day": "Fri",
+      "periods": [
+        6
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I3",
+      "day": "Mon",
+      "periods": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I3",
+      "day": "Wed",
+      "periods": [
+        3
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I4",
+      "day": "Thu",
+      "periods": [
+        6
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I4",
+      "day": "Tue",
+      "periods": [
+        3
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I4",
+      "day": "Wed",
+      "periods": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "rate": 0,
+      "cost": 0
+    }
+  ],
+  "assignments": {
+    "C1": "I1",
+    "C2": "I2",
+    "C3": "I2",
+    "C4": "I1",
+    "C5": "I4",
+    "C6": "I4",
+    "C7": "I3",
+    "C8": "I3"
+  },
+  "review_exceptions": [],
+  "weights": {
+    "subject": 1,
+    "time": 1
+  }
+}

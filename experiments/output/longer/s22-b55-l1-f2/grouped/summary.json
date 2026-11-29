@@ -1,0 +1,104 @@
+{
+  "status": "OPTIMAL",
+  "cancelled": false,
+  "placement_variables": 718,
+  "labelled_placement_variables": 1390,
+  "build_seconds": 0.016660765999404248,
+  "search_seconds": 0.0372892,
+  "first_seconds": 0.03111117,
+  "objective": 20,
+  "bound": 20.0,
+  "audit": "passed",
+  "subject_cost": 8,
+  "time_cost": 12,
+  "idle_periods": 15,
+  "gap_cost": 0,
+  "gaps": [
+    {
+      "instructor": "I1",
+      "day": "Tue",
+      "periods": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I2",
+      "day": "Wed",
+      "periods": [
+        4,
+        5
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I3",
+      "day": "Mon",
+      "periods": [
+        5,
+        6
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I3",
+      "day": "Thu",
+      "periods": [
+        2
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I4",
+      "day": "Mon",
+      "periods": [
+        2,
+        3
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I4",
+      "day": "Tue",
+      "periods": [
+        2,
+        3
+      ],
+      "rate": 0,
+      "cost": 0
+    },
+    {
+      "instructor": "I4",
+      "day": "Wed",
+      "periods": [
+        2,
+        3
+      ],
+      "rate": 0,
+      "cost": 0
+    }
+  ],
+  "assignments": {
+    "C1": "I1",
+    "C2": "I1",
+    "C3": "I2",
+    "C4": "I4",
+    "C5": "I2",
+    "C6": "I3",
+    "C7": "I3",
+    "C8": "I4"
+  },
+  "review_exceptions": [],
+  "weights": {
+    "subject": 1,
+    "time": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "status": "UNKNOWN",
+  "cancelled": false,
+  "placement_variables": 6912,
+  "labelled_placement_variables": 6912,
+  "build_seconds": 0.06516147699949215,
+  "search_seconds": 2.006245749,
+  "first_seconds": null,
+  "objective": null,
+  "bound": 0.0,
+  "diagnostics": [],
+  "review_exceptions": [],
+  "weights": {
+    "subject": 1,
+    "time": 1
+  }
+}

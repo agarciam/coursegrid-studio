@@ -1,0 +1,25 @@
+{
+  "status": "OPTIMAL",
+  "cancelled": false,
+  "placement_variables": 4,
+  "labelled_placement_variables": 4,
+  "build_seconds": 0.0005096250024507754,
+  "search_seconds": 0.001148169,
+  "first_seconds": 0.0011117570000000001,
+  "objective": 0,
+  "bound": 0.0,
+  "audit": "passed",
+  "subject_cost": 0,
+  "time_cost": 0,
+  "idle_periods": 0,
+  "gap_cost": 0,
+  "gaps": [],
+  "assignments": {
+    "INTRO": "I1"
+  },
+  "review_exceptions": [],
+  "weights": {
+    "subject": 2,
+    "time": 1
+  }
+}

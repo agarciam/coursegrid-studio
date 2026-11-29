@@ -1,0 +1,94 @@
+{
+  "status": "INFEASIBLE",
+  "cancelled": false,
+  "placement_variables": 2,
+  "labelled_placement_variables": 2,
+  "build_seconds": 0.0004631810006685555,
+  "search_seconds": 0.000316821,
+  "first_seconds": null,
+  "objective": null,
+  "bound": null,
+  "diagnostics": [
+    {
+      "message": "END has no instructor with a legal placement for all session classes. Sessions with no placement by instructor {'I1': [1]}. Review fixed rules, time blocks, clock breaks and room requirements.",
+      "courses": [
+        "END"
+      ],
+      "fixed": [
+        {
+          "course": "END",
+          "session": 1,
+          "day": "Mon",
+          "period": 3,
+          "room": ""
+        }
+      ]
+    },
+    {
+      "message": "END needs 1 periods and has an upper capacity of 0.",
+      "courses": [
+        "END"
+      ],
+      "fixed": [
+        {
+          "course": "END",
+          "session": 1,
+          "day": "Mon",
+          "period": 3,
+          "room": ""
+        }
+      ]
+    },
+    {
+      "message": "Group G1 needs 2 periods from mandatory courses and has an upper capacity of 1.",
+      "courses": [
+        "END",
+        "START"
+      ],
+      "fixed": [
+        {
+          "course": "END",
+          "session": 1,
+          "day": "Mon",
+          "period": 3,
+          "room": ""
+        },
+        {
+          "course": "START",
+          "session": 1,
+          "day": "Mon",
+          "period": 1,
+          "room": "R1"
+        }
+      ]
+    },
+    {
+      "message": "Instructor I1 needs 2 periods from mandatory courses and has an upper capacity of 1.",
+      "courses": [
+        "END",
+        "START"
+      ],
+      "fixed": [
+        {
+          "course": "END",
+          "session": 1,
+          "day": "Mon",
+          "period": 3,
+          "room": ""
+        },
+        {
+          "course": "START",
+          "session": 1,
+          "day": "Mon",
+          "period": 1,
+          "room": "R1"
+        }
+      ]
+    }
+  ],
+  "review_exceptions": [],
+  "weights": {
+    "subject": 1,
+    "time": 1
+  }
+}
