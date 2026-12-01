@@ -13,7 +13,6 @@ datos_reales/
 .env
 
 source/.build-cache/
-experiments/output/
 *.deb.sha256
 
 .idea/
@@ -21,3 +20,7 @@ experiments/output/
 # Local experimental analysis
 experiments/analyze.py
 experiments/output/tables/
+
+# Preliminary experiments
+/experiments/output/quick/
+/experiments/output/seed11/
