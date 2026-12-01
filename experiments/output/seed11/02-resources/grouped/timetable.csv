@@ -1,5 +1,0 @@
-﻿course,course_name,subject,session,instructor,group,day,period,duration,start,end,room,time_penalty
-LAB,LAB,S-LAB,1,I2,G1,Mon,1,2,08:00,10:00,L1,0
-WORK,WORK,S-WORK,1,I1,G1,Tue,3,1,11:00,12:00,R1,0
-WORK,WORK,S-WORK,2,I1,G1,Tue,4,1,12:00,13:00,R1,0
-LAB,LAB,S-LAB,2,I2,G1,Wed,1,2,08:00,10:00,L1,4

@@ -1,6 +1,0 @@
-﻿case,seed,block_probability,lab_rooms,fixed_sessions,encoding,status,placement_variables,labelled_placement_variables,objective,bound,subject_cost,time_cost,idle_periods,gap_cost,audit,build_seconds,first_seconds,search_seconds
-01-start,,,,,grouped,OPTIMAL,4,4,0,0.0,0,0,0,0,passed,0.0005517909994523507,0.001111315,0.001147943
-02-resources,,,,,grouped,OPTIMAL,27,27,5,5.0,1,4,0,0,passed,0.001031105999572901,0.00058955,0.0006308910000000001
-03-gap-off,,,,,grouped,OPTIMAL,8,8,0,0.0,0,0,2,0,passed,0.0004790799976035487,0.000352353,0.000387749
-04-gap-on,,,,,grouped,OPTIMAL,8,8,3,3.0,0,3,0,0,passed,0.0006205470017448533,0.00048205300000000003,0.000520374
-05-infeasible,,,,,grouped,INFEASIBLE,2,2,,,,,,,,0.00043123800060129724,,0.000199537

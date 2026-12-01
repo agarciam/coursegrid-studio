@@ -1,5 +1,0 @@
-Timetable diagnostic (UNKNOWN)
-
-These checks look for necessary-condition failures. Only the solver can certify this run's status.
-
-No contradiction detected by these checks. Feasibility remains unresolved by the diagnostic.

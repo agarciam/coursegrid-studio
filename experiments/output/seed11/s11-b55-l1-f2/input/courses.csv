@@ -1,9 +1,0 @@
-﻿id,group,sessions,duration,name,subject,instructor,room_type,distinct_days,max_daily,consecutive,min_block
-C1,G1,4,1,,S-LAB,,lab,0,2,1,0
-C2,G2,4,1,,S-LAB,,lab,0,2,1,0
-C3,G3,4,1,,S-LAB,,lab,0,2,1,0
-C4,G4,4,1,,S-LAB,,lab,0,2,1,0
-C5,G1,4,1,,S-LEC,,classroom,0,2,1,0
-C6,G2,4,1,,S-LEC,,classroom,0,2,1,0
-C7,G3,4,1,,S-LEC,,classroom,0,2,1,0
-C8,G4,4,1,,S-LEC,,classroom,0,2,1,0
