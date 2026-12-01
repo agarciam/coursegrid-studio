@@ -17,3 +17,7 @@ experiments/output/
 *.deb.sha256
 
 .idea/
+
+# Local experimental analysis
+experiments/analyze.py
+experiments/output/tables/
